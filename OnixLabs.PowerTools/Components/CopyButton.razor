@@ -1,0 +1,99 @@
+@inject IJSRuntime JavaScript
+@implements IDisposable
+
+@* Copies text to the clipboard and says so for a moment. *@
+<button class="button button-small @Class" type="button" disabled="@string.IsNullOrEmpty(this.Text)" @onclick="this.CopyAsync"
+        aria-label="@(this.IconOnly ? this.Label : null)">
+    <Icon Name="@(this.isCopied ? "check" : "copy")" />
+    @if (!this.IconOnly)
+    {
+        <span>@(this.isCopied ? "Copied" : this.Label)</span>
+    }
+</button>
+<span class="visually-hidden" role="status">@(this.isCopied ? "Copied to the clipboard." : string.Empty)</span>
+
+@code {
+    /// <summary>
+    /// How long the button says the text was copied.
+    /// </summary>
+    private static readonly TimeSpan ConfirmationTime = TimeSpan.FromSeconds(2);
+
+    /// <summary>
+    /// Cancels the pending return to the button's normal label, when the button is pressed again or goes away.
+    /// </summary>
+    private CancellationTokenSource? confirmation;
+
+    /// <summary>
+    /// A value indicating whether the text has just been copied.
+    /// </summary>
+    private bool isCopied;
+
+    /// <summary>
+    /// Gets or sets the text to copy.
+    /// </summary>
+    /// <value>The text, or an empty string, which disables the button.</value>
+    [Parameter, EditorRequired]
+    public string Text { get; set; } = string.Empty;
+
+    /// <summary>
+    /// Gets or sets the button's label.
+    /// </summary>
+    /// <value>A short label, such as <c>Copy output</c>.</value>
+    [Parameter]
+    public string Label { get; set; } = "Copy";
+
+    /// <summary>
+    /// Gets or sets a value indicating whether the button shows only its icon, with the label for assistive technology.
+    /// </summary>
+    /// <value><see langword="true"/> for an icon-only button; otherwise, <see langword="false"/>.</value>
+    [Parameter]
+    public bool IconOnly { get; set; }
+
+    /// <summary>
+    /// Gets or sets extra classes for the button.
+    /// </summary>
+    /// <value>Space-separated class names, or an empty string.</value>
+    [Parameter]
+    public string Class { get; set; } = string.Empty;
+
+    /// <summary>
+    /// Stops the pending return to the button's normal label.
+    /// </summary>
+    public void Dispose()
+    {
+        this.confirmation?.Cancel();
+        this.confirmation?.Dispose();
+    }
+
+    /// <summary>
+    /// Copies the text, then shows that it was copied for a moment.
+    /// </summary>
+    /// <returns>Returns a task that completes once the button has returned to its normal label.</returns>
+    private async Task CopyAsync()
+    {
+        try
+        {
+            if (!await this.JavaScript.InvokeAsync<bool>("onixlabs.copyText", this.Text))
+                return;
+        }
+        catch (JSException)
+        {
+            // Why: site.js failed to load; there's no clipboard to reach, and the text is still there to select by hand.
+            return;
+        }
+
+        this.Dispose();
+        this.confirmation = new CancellationTokenSource();
+        this.isCopied = true;
+
+        try
+        {
+            await Task.Delay(ConfirmationTime, this.confirmation.Token);
+            this.isCopied = false;
+        }
+        catch (TaskCanceledException)
+        {
+            // Why: pressed again, or the page moved on; the newer press now owns the label.
+        }
+    }
+}

@@ -1,0 +1,145 @@
+@page "/Calculator"
+@layout WorkbenchLayout
+@using OnixLabs.PowerTools.Tools.Calculator
+@inject IJSRuntime JavaScript
+
+<ToolPage Tool="ToolCatalogue.Calculator">
+    <Card Title="@ToolCatalogue.Calculator.Name" Level="1" Icon="@ToolCatalogue.Calculator.Icon">
+        <Actions>
+            <CopyButton Text="@(this.result?.Value ?? string.Empty)" Label="Copy result" />
+        </Actions>
+        <ChildContent>
+            <div class="calculator-layout">
+                @* The calculator itself: modes, the display and the keypad, built like a pocket scientific calculator. *@
+                <div class="calc-device tone-dark">
+                    <div class="calc-modes">
+                        <div class="toggle-group" role="group" aria-label="Number type">
+                            @foreach (ICalculatorEngine engine in this.engines)
+                            {
+                                bool isSelected = engine.Name == this.engineName;
+                                <button type="button" class="button button-small @(isSelected ? "button-primary" : null)" aria-pressed="@(isSelected ? "true" : "false")"
+                                        @onclick="() => this.SelectEngine(engine.Name)">@engine.Name</button>
+                            }
+                        </div>
+                        @if (this.Engine is DecimalNumberSystem)
+                        {
+                            <Stepper T="int" Id="decimal-places" Label="Decimal places" @bind-Value="this.DecimalPlaces" @bind-Value:after="this.Recalculate" />
+                        }
+                    </div>
+
+                    <div class="calc-display">
+                        <div class="calc-annunciators" aria-hidden="true">
+                            <span class="is-on">@this.ModeIndicator</span>
+                            <span class="@(this.Answer is null ? null : "is-on")">ANS</span>
+                            <span class="@(this.error is null ? null : "is-on")">ERR</span>
+                        </div>
+                        <form @onsubmit="this.Commit">
+                            <label class="visually-hidden" for="expression">Expression</label>
+                            <input id="expression" class="calc-expression" type="text" autocomplete="off" spellcheck="false" autocapitalize="off"
+                                   aria-describedby="expression-help" aria-invalid="@(this.error is null ? null : "true")"
+                                   @ref="this.expressionInput" @bind="this.Expression" @bind:event="oninput" @bind:after="this.OnExpressionEdited"
+                                   @onkeydown="this.OnExpressionKeyDown" />
+                        </form>
+                        <output class="calc-result @(this.isFresh ? "is-answer" : null)" for="expression" aria-live="polite">
+                            @if (this.error is not null)
+                            {
+                                <span class="calc-error">@this.error</span>
+                            }
+                            else if (this.result is not null)
+                            {
+                                <span class="calc-value @this.ValueSizeClass">@this.result.Value</span>
+                                @if (this.result.Approximation is not null)
+                                {
+                                    <span class="calc-approximation">≈ @this.result.Approximation · @this.result.DigitCount.ToString("N0", CultureInfo.InvariantCulture) digits</span>
+                                }
+                            }
+                            else
+                            {
+                                <span class="calc-value is-idle">0</span>
+                            }
+                        </output>
+                    </div>
+
+                    @* Pressing a key leaves the focus where it was, so a key types at the expression's cursor. *@
+                    <div class="calc-keys is-scientific">
+                        @foreach (CalculatorKey key in CalculatorKey.Scientific)
+                        {
+                            <button type="button" class="calc-key is-@key.Kind.ToString().ToLowerInvariant()" disabled="@(!this.Supports(key))"
+                                    aria-label="@key.Description" @onmousedown:preventDefault @onclick="() => this.PressAsync(key)">@key.Legend</button>
+                        }
+                    </div>
+                    <div class="calc-keys is-main">
+                        @foreach (CalculatorKey key in CalculatorKey.Main)
+                        {
+                            <button type="button" class="calc-key is-@key.Kind.ToString().ToLowerInvariant()" disabled="@(!this.Supports(key))"
+                                    aria-label="@key.Description" @onmousedown:preventDefault @onclick="() => this.PressAsync(key)">@key.Legend</button>
+                        }
+                    </div>
+
+                    <p class="field-hint calc-help" id="expression-help">
+                        Type on your keyboard or use the keys. Press = or Enter to keep a result on the tape and use it again as <code>ans</code>.
+                    </p>
+                </div>
+
+                @* The tape: every result kept with =, newest first, as a printing calculator keeps them. *@
+                <section class="calc-tape" aria-labelledby="tape-heading">
+                    <div class="calc-tape-heading">
+                        <h2 id="tape-heading">Tape</h2>
+                        @if (this.history.Count > 0)
+                        {
+                            <button class="button button-small button-ghost" type="button" @onclick="this.ClearHistory">
+                                <Icon Name="arrow-counter-clockwise" /> Clear
+                            </button>
+                        }
+                    </div>
+                    @if (this.history.Count is 0)
+                    {
+                        <p class="muted calc-tape-empty">Results you keep with = appear here.</p>
+                    }
+                    else
+                    {
+                        <ol class="calc-tape-entries" role="list">
+                            @foreach (CalculationRecord record in this.history)
+                            {
+                                <li class="calc-tape-entry">
+                                    <button type="button" class="calc-tape-reuse" title="Use this expression again" @onclick="() => this.ReuseAsync(record.Expression)">
+                                        <span class="calc-tape-expression">@record.Expression</span>
+                                        <span class="calc-tape-value">= @record.Value</span>
+                                        <span class="calc-tape-mode">@record.EngineName</span>
+                                    </button>
+                                    <CopyButton Text="@record.Value" Label="Copy result" IconOnly="true" Class="button-ghost" />
+                                </li>
+                            }
+                        </ol>
+                    }
+                </section>
+            </div>
+
+            <p class="field-hint">@this.Engine.Summary</p>
+        </ChildContent>
+    </Card>
+
+    <Card Title="All functions">
+        <Actions>
+            <p class="muted reference-hint">Select one to add it to the expression.</p>
+        </Actions>
+        <ChildContent>
+            <p class="reference-operators">
+                <code>+</code> <code>−</code> <code>×</code> or <code>*</code> <code>÷</code> or <code>/</code> <code>%</code> remainder
+                <code>^</code> power <code>!</code> factorial <code>( )</code> grouping. Writing <code>2pi</code> or <code>3(4 + 5)</code> multiplies.
+            </p>
+
+            <ul class="reference" role="list">
+                @foreach (CalculatorSymbol symbol in this.Engine.Symbols)
+                {
+                    <li>
+                        <button type="button" class="reference-item" @onmousedown:preventDefault @onclick="() => this.TypeAsync(symbol.Insertion, CalculatorKeyKind.Function)">
+                            <code>@symbol.Signature</code>
+                            <span class="muted">@symbol.Description</span>
+                        </button>
+                    </li>
+                }
+            </ul>
+        </ChildContent>
+    </Card>
+</ToolPage>

@@ -1,0 +1,27 @@
+.workbench-section {
+    flex: 1;
+    padding-block: clamp(1.5rem, 1rem + 2vw, 3rem) var(--space-section);
+}
+
+/* The menu is a column held in view beside the tool; below 64rem it folds up above the tool instead. */
+.workbench {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.5rem;
+}
+
+@media (min-width: 64rem) {
+    .workbench {
+        grid-template-columns: 14rem minmax(0, 1fr);
+        gap: 3rem;
+        align-items: start;
+    }
+}
+
+.workbench-main {
+    min-width: 0;
+}
+
+.workbench-main:focus {
+    outline: none;
+}

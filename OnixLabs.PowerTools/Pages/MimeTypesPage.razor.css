@@ -1,0 +1,8 @@
+.mime-type {
+    color: var(--heading);
+}
+
+.mime-note {
+    display: block;
+    font-size: var(--text-xs);
+}

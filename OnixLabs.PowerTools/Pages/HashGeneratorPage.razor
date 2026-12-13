@@ -1,0 +1,68 @@
+@page "/Hash-Generator"
+@layout WorkbenchLayout
+@using OnixLabs.PowerTools.Tools.Hashing
+
+<ToolPage Tool="ToolCatalogue.HashGenerator">
+    <Card Title="@ToolCatalogue.HashGenerator.Name" Level="1" Icon="@ToolCatalogue.HashGenerator.Icon">
+        <Actions>
+            <div class="toggle-group" role="group" aria-label="What to hash">
+                <button type="button" class="button button-small @(this.isFileMode ? null : "button-primary")" aria-pressed="@(this.isFileMode ? "false" : "true")"
+                        @onclick="() => this.SelectModeAsync(false)">Text</button>
+                <button type="button" class="button button-small @(this.isFileMode ? "button-primary" : null)" aria-pressed="@(this.isFileMode ? "true" : "false")"
+                        @onclick="() => this.SelectModeAsync(true)">File</button>
+            </div>
+        </Actions>
+        <ChildContent>
+            @if (this.isFileMode)
+            {
+                <FileDrop Id="hash-file" File="this.file" OnFileChosen="this.OnFileChosenAsync" />
+                @if (this.isHashing)
+                {
+                    <div class="work-progress" role="progressbar" aria-label="Hashing the file" aria-valuemin="0" aria-valuemax="100"
+                         aria-valuenow="@((int)this.Progress)">
+                        <span style="width: @(this.Progress.ToString("0.#", CultureInfo.InvariantCulture))%"></span>
+                    </div>
+                    <p class="field-hint">Hashing… @ByteSize.Describe(this.bytesHashed) of @ByteSize.Describe(this.file?.Size ?? 0)</p>
+                }
+                @if (this.fileError is not null)
+                {
+                    <p class="field-error"><Icon Name="warning-circle" /> @this.fileError</p>
+                }
+                <p class="field-hint">The file is read and hashed in your browser, a piece at a time; it's never uploaded anywhere.</p>
+            }
+            else
+            {
+                <div class="floating-label">
+                    <textarea id="hash-input" class="input floating-label-input mono" rows="8" spellcheck="false" aria-describedby="hash-input-help"
+                              @bind="this.InputText" @bind:event="oninput" @bind:after="this.CalculateAsync"></textarea>
+                    <label class="floating-label-text" for="hash-input">Input text</label>
+                </div>
+                <p class="field-hint" id="hash-input-help">Hashed as UTF-8, exactly as typed, including any spaces and line breaks.</p>
+            }
+
+            <div class="field-row">
+                <div class="floating-label">
+                    <select id="hash-algorithm" class="input floating-label-input" @bind="this.AlgorithmId" @bind:after="this.CalculateAsync">
+                        @foreach (IGrouping<string, HashAlgorithmOption> family in HashGenerator.Algorithms.GroupBy(algorithm => algorithm.Family))
+                        {
+                            <optgroup label="@family.Key">
+                                @foreach (HashAlgorithmOption algorithm in family)
+                                {
+                                    <option value="@algorithm.Id">@algorithm.Name</option>
+                                }
+                            </optgroup>
+                        }
+                    </select>
+                    <label class="floating-label-text" for="hash-algorithm">Hash algorithm</label>
+                </div>
+                @if (this.Algorithm.IsExtendable)
+                {
+                    <Stepper T="int" Id="hash-length" Label="Shake length (in bytes)" @bind-Value="this.OutputLength" @bind-Value:after="this.CalculateAsync" />
+                }
+            </div>
+        </ChildContent>
+        <Footer>
+            <OutputField Id="hash-result" Label="Hash result" Value="@this.hash" CopyLabel="Copy hash" IsLarge="true" />
+        </Footer>
+    </Card>
+</ToolPage>

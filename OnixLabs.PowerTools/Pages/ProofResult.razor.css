@@ -1,0 +1,48 @@
+.proof-result {
+    display: grid;
+    gap: 0.75rem;
+}
+
+.proof-summary {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.6rem;
+    font-size: var(--text-sm);
+}
+
+.proof-empty {
+    font-size: var(--text-sm);
+}
+
+.proof-path {
+    --edge-top: var(--edge-dark);
+    --edge-bottom: var(--edge-light);
+    display: grid;
+    gap: 0.4rem;
+    padding: 0.9rem 1rem;
+    border-radius: var(--radius);
+    background: var(--surface-alt);
+    box-shadow: var(--edge-shadow);
+}
+
+.proof-path li {
+    display: flex;
+    align-items: baseline;
+    gap: 0.75rem;
+}
+
+.proof-step {
+    flex: none;
+    width: 1.5rem;
+    color: var(--text-muted);
+    font-family: var(--font-mono);
+    font-size: var(--text-xs);
+    text-align: end;
+}
+
+.proof-path code {
+    min-width: 0;
+    color: var(--heading);
+    overflow-wrap: anywhere;
+}

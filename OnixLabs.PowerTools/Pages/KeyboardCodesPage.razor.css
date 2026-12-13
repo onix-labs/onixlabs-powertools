@@ -1,0 +1,46 @@
+/* The place keys are pressed: a recessed well that shows the last key large, with its code beneath. */
+.key-capture {
+    --edge-top: var(--edge-dark);
+    --edge-bottom: var(--edge-light);
+    display: grid;
+    place-content: center;
+    justify-items: center;
+    gap: 0.4rem;
+    min-height: 10rem;
+    padding: 1.5rem;
+    border-radius: var(--radius-lg);
+    background: var(--surface-alt);
+    box-shadow: var(--edge-shadow);
+    cursor: pointer;
+}
+
+.key-capture:focus-visible {
+    outline: 2px solid var(--focus);
+    outline-offset: 3px;
+}
+
+.key-capture-prompt {
+    color: var(--text-muted);
+    font-size: var(--text-lg);
+}
+
+.key-capture-key {
+    color: var(--heading);
+    font-family: var(--font-mono);
+    font-size: var(--text-4xl);
+    font-weight: var(--weight-semibold);
+    line-height: 1.1;
+    overflow-wrap: anywhere;
+    text-align: center;
+}
+
+.key-capture-code {
+    color: var(--text-muted);
+    font-family: var(--font-mono);
+}
+
+.key-values {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+    gap: 0.75rem;
+}

@@ -1,0 +1,32 @@
+<nav class="footer-column" aria-labelledby="@Id">
+    <h2 id="@Id">@Heading</h2>
+    <ul role="list">
+        @foreach (SiteLink link in this.Links)
+        {
+            <li><a href="@link.Url">@link.Label</a></li>
+        }
+    </ul>
+</nav>
+
+@code {
+    /// <summary>
+    /// Gets or sets the identifier of the column's heading, which names the navigation landmark.
+    /// </summary>
+    /// <value>A unique element identifier, such as <c>footer-products</c>.</value>
+    [Parameter, EditorRequired]
+    public string Id { get; set; } = string.Empty;
+
+    /// <summary>
+    /// Gets or sets the column's heading.
+    /// </summary>
+    /// <value>A one-word heading, such as <c>Products</c>.</value>
+    [Parameter, EditorRequired]
+    public string Heading { get; set; } = string.Empty;
+
+    /// <summary>
+    /// Gets or sets the links in the column.
+    /// </summary>
+    /// <value>The links, in the order they appear.</value>
+    [Parameter, EditorRequired]
+    public IReadOnlyList<SiteLink> Links { get; set; } = [];
+}

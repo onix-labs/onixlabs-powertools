@@ -1,0 +1,61 @@
+/* The old site's arrangement: A : B on top, a lock under each column, then C : D. */
+.proportion {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+    align-items: center;
+    gap: 1rem 0.75rem;
+}
+
+.ratio-colon {
+    color: var(--text-muted);
+    font-family: var(--font-mono);
+    font-size: var(--text-2xl);
+    font-weight: var(--weight-semibold);
+}
+
+.ratio-lock {
+    justify-self: center;
+    width: 2.75rem;
+}
+
+.ratio-lock.is-antecedents {
+    grid-column: 1;
+}
+
+.ratio-lock.is-consequents {
+    grid-column: 3;
+}
+
+/* Phones: each term across the card, with the colons between them, and the two locks side by side between the ratios. */
+@media (max-width: 40rem) {
+    .proportion {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 0.5rem;
+    }
+
+    .ratio-colon,
+    .proportion ::deep .stepper {
+        grid-column: 1 / -1;
+    }
+
+    .ratio-colon {
+        justify-self: center;
+        line-height: 1;
+    }
+
+    .ratio-lock.is-antecedents {
+        grid-column: 1;
+    }
+
+    .ratio-lock.is-consequents {
+        grid-column: 2;
+    }
+
+    .proportion > span[aria-hidden='true']:empty {
+        display: none;
+    }
+}
+
+.ratio-simplest {
+    font-size: var(--text-sm);
+}

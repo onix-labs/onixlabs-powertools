@@ -1,0 +1,11 @@
+/* Copy input at the left, the swap in the middle and Copy output at the right, between the two halves, as on the old site. */
+.converter-actions {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+}
+
+textarea.input {
+    min-height: 12rem;
+}

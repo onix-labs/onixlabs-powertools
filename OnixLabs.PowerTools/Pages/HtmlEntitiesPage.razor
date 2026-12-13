@@ -1,0 +1,92 @@
+@page "/Html-Entities"
+@layout WorkbenchLayout
+@using OnixLabs.PowerTools.Tools.Entities
+
+<ToolPage Tool="ToolCatalogue.HtmlEntities">
+    <Card Title="@ToolCatalogue.HtmlEntities.Name" Level="1" Icon="@ToolCatalogue.HtmlEntities.Icon">
+        <FilterField Id="entity-filter" Label="Filter by name, character or code point, such as dash, € or 2014" @bind-Value="this.FilterText" />
+        <p class="field-hint">All 2,125 named character references of the HTML Living Standard. Names are case-sensitive: &amp;Alpha; and &amp;alpha; differ.</p>
+    </Card>
+
+    <Card Title="Entities" IsFlush="true">
+        <Actions>
+            <span class="badge">@this.matchCount.ToString("N0", CultureInfo.InvariantCulture) of @HtmlEntities.All.Count.ToString("N0", CultureInfo.InvariantCulture)</span>
+        </Actions>
+        <ChildContent>
+            @if (this.matchCount is 0)
+            {
+                <p class="data-table-empty">No entities match “@this.FilterText”.</p>
+            }
+            else
+            {
+                <table class="data-table">
+                    <thead>
+                        <tr><th scope="col">Character</th><th scope="col">Entity</th><th scope="col">Numeric</th><th scope="col">Code points</th><th scope="col"><span class="visually-hidden">Copy</span></th></tr>
+                    </thead>
+                    <tbody>
+                        @foreach (HtmlEntity entity in this.shown)
+                        {
+                            <tr>
+                                <td class="entity-glyph">@entity.Text</td>
+                                <td class="is-key">@entity.Reference</td>
+                                <td class="is-mono">@entity.Numeric</td>
+                                <td class="is-mono">@entity.Unicode</td>
+                                <td class="entity-copy"><CopyButton Text="@entity.Reference" Label="@($"Copy {entity.Reference}")" IconOnly="true" Class="button-ghost" /></td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+                @if (this.matchCount > Shown)
+                {
+                    <p class="data-table-empty">Showing the first @Shown; filter to narrow the rest down.</p>
+                }
+            }
+        </ChildContent>
+    </Card>
+</ToolPage>
+
+@code {
+    /// <summary>
+    /// The most entities listed at once, which keeps the page quick.
+    /// </summary>
+    private const int Shown = 250;
+
+    /// <summary>
+    /// The entities listed.
+    /// </summary>
+    private IReadOnlyList<HtmlEntity> shown = [];
+
+    /// <summary>
+    /// The number of entities that match the filter.
+    /// </summary>
+    private int matchCount;
+
+    /// <summary>
+    /// Gets or sets the filter as typed.
+    /// </summary>
+    /// <value>The filter, which matches names, characters and code points.</value>
+    private string FilterText
+    {
+        get;
+        set
+        {
+            field = value;
+            this.ApplyFilter();
+        }
+    } = string.Empty;
+
+    /// <summary>
+    /// Lists the first entities, so the page opens with some.
+    /// </summary>
+    protected override void OnInitialized() => this.ApplyFilter();
+
+    /// <summary>
+    /// Finds the entities that match the filter.
+    /// </summary>
+    private void ApplyFilter()
+    {
+        List<HtmlEntity> matches = [.. HtmlEntities.All.Where(entity => DataFilter.Matches(this.FilterText, entity.Name, entity.Text, entity.Unicode))];
+        this.matchCount = matches.Count;
+        this.shown = [.. matches.Take(Shown)];
+    }
+}

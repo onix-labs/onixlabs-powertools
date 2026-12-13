@@ -1,0 +1,9 @@
+.http-name {
+    color: var(--heading);
+    font-weight: var(--weight-medium);
+    white-space: nowrap;
+}
+
+.http-spec {
+    white-space: nowrap;
+}

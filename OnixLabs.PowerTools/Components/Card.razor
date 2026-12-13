@@ -1,0 +1,95 @@
+@* A raised card (Stride's Card), the frame every tool was built from on the old site: a header with the title and any actions, the body,
+   and an optional recessed footer for the main action or the result. *@
+<section class="card @Class" aria-labelledby="@this.HeadingId">
+    <div class="card-header">
+        <div class="card-title">
+            @if (Icon is not null)
+            {
+                <span class="icon-chip"><Icon Name="@Icon" /></span>
+            }
+            @if (Level is 1)
+            {
+                <h1 id="@this.HeadingId" tabindex="-1">@Title</h1>
+            }
+            else
+            {
+                <h2 id="@this.HeadingId">@Title</h2>
+            }
+        </div>
+        @if (Actions is not null)
+        {
+            <div class="card-actions">@Actions</div>
+        }
+    </div>
+    <div class="card-body @(IsFlush ? "is-flush" : null)">
+        @ChildContent
+    </div>
+    @if (Footer is not null)
+    {
+        <div class="card-footer">@Footer</div>
+    }
+</section>
+
+@code {
+    /// <summary>
+    /// Gets or sets the card's title.
+    /// </summary>
+    /// <value>A short title, such as <c>Base converter</c>.</value>
+    [Parameter, EditorRequired]
+    public string Title { get; set; } = string.Empty;
+
+    /// <summary>
+    /// Gets or sets the heading level of the title.
+    /// </summary>
+    /// <value>1 for the tool's own card, which carries the page's heading; 2 for any card after it.</value>
+    [Parameter]
+    public int Level { get; set; } = 2;
+
+    /// <summary>
+    /// Gets or sets the name of an icon shown before the title.
+    /// </summary>
+    /// <value>The name of an icon in the site's sprite, or <see langword="null"/> for none.</value>
+    [Parameter]
+    public string? Icon { get; set; }
+
+    /// <summary>
+    /// Gets or sets the controls at the right of the header, such as a Copy all button.
+    /// </summary>
+    /// <value>The controls, or <see langword="null"/> for none.</value>
+    [Parameter]
+    public RenderFragment? Actions { get; set; }
+
+    /// <summary>
+    /// Gets or sets the card's body.
+    /// </summary>
+    /// <value>The tool's controls or results.</value>
+    [Parameter]
+    public RenderFragment? ChildContent { get; set; }
+
+    /// <summary>
+    /// Gets or sets the card's footer.
+    /// </summary>
+    /// <value>The main action or the result, or <see langword="null"/> for no footer.</value>
+    [Parameter]
+    public RenderFragment? Footer { get; set; }
+
+    /// <summary>
+    /// Gets or sets a value indicating whether the body runs to the card's edges, as a table does.
+    /// </summary>
+    /// <value><see langword="true"/> for no padding around the body; otherwise, <see langword="false"/>.</value>
+    [Parameter]
+    public bool IsFlush { get; set; }
+
+    /// <summary>
+    /// Gets or sets extra classes for the card.
+    /// </summary>
+    /// <value>Space-separated class names, or an empty string.</value>
+    [Parameter]
+    public string Class { get; set; } = string.Empty;
+
+    /// <summary>
+    /// Gets the identifier of the title, which names the card's region.
+    /// </summary>
+    /// <value>The title in kebab case, after <c>card-</c>, such as <c>card-base-converter</c>.</value>
+    private string HeadingId => $"card-{string.Join('-', this.Title.ToLowerInvariant().Split(' ', StringSplitOptions.RemoveEmptyEntries))}";
+}

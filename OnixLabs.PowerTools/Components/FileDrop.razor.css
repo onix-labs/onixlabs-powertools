@@ -1,0 +1,51 @@
+.file-drop {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    min-height: 7.5rem;
+    padding: 1.25rem 1.5rem;
+    border: 2px dashed var(--field-border);
+    border-radius: var(--radius);
+    background: var(--field);
+    color: var(--text);
+    cursor: pointer;
+    transition: border-color var(--duration), background-color var(--duration);
+}
+
+.file-drop:hover,
+.file-drop.is-dragging {
+    border-color: var(--primary);
+    background: color-mix(in srgb, var(--field), var(--heading) 5%);
+}
+
+.file-drop:focus-within {
+    outline: 2px solid var(--focus);
+    outline-offset: 3px;
+}
+
+/* The real input covers the zone, so a dropped file lands on it; it's invisible, and the zone draws the control. */
+.file-drop ::deep .file-drop-input {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    opacity: 0;
+    cursor: pointer;
+}
+
+.file-drop-text {
+    display: grid;
+    gap: 0.15rem;
+    min-width: 0;
+}
+
+.file-drop-name {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.file-drop .muted {
+    font-size: var(--text-sm);
+}

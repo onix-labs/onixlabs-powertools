@@ -1,0 +1,35 @@
+@page "/Ascii-Table"
+@layout WorkbenchLayout
+@using OnixLabs.PowerTools.Tools.Ascii
+
+<ToolPage Tool="ToolCatalogue.AsciiTable">
+    <Card Title="ASCII character reference" Level="1" Icon="@ToolCatalogue.AsciiTable.Icon" IsFlush="true">
+        <div class="ascii-scroll">
+            <table class="ascii-table">
+                <thead>
+                    <tr>
+                        <th scope="col">Decimal</th>
+                        <th scope="col">Binary</th>
+                        <th scope="col">Octal</th>
+                        <th scope="col">Hexadecimal</th>
+                        <th scope="col">Unicode</th>
+                        <th scope="col" class="ascii-glyph-heading">Character</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (CodePage437Character character in CodePage437.All)
+                    {
+                        <tr>
+                            <th scope="row">@character.Decimal</th>
+                            <td class="ascii-binary">@character.Binary</td>
+                            <td class="ascii-octal">@character.Octal</td>
+                            <td class="ascii-hex">@character.Hexadecimal</td>
+                            <td class="ascii-unicode">@character.Unicode</td>
+                            <td class="ascii-glyph @(character.Glyph.Length > 1 ? "is-named" : null)">@character.Glyph</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </Card>
+</ToolPage>

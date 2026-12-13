@@ -1,0 +1,52 @@
+@inject IJSRuntime JavaScript
+
+<button class="header-icon theme-toggle" type="button" role="switch" aria-checked="@(this.isDark ? "true" : "false")" aria-label="Dark mode"
+        @onclick="this.ToggleAsync">
+    <Icon Name="sun" Class="theme-icon-sun" />
+    <Icon Name="moon" Class="theme-icon-moon" />
+</button>
+
+@code {
+    /// <summary>
+    /// A value indicating whether the page is showing the dark theme.
+    /// </summary>
+    private bool isDark = true;
+
+    /// <summary>
+    /// Reads the theme the page started in, which the script in index.html chose before the first paint.
+    /// </summary>
+    /// <param name="firstRender">A value indicating whether this is the component's first render.</param>
+    /// <returns>Returns a task that completes once the theme has been read.</returns>
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!firstRender)
+            return;
+
+        try
+        {
+            this.isDark = await this.JavaScript.InvokeAsync<string>("onixlabs.getTheme") is "dark";
+            this.StateHasChanged();
+        }
+        catch (JSException)
+        {
+            // Why: site.js failed to load; the page keeps the theme index.html chose, and the switch keeps its default.
+        }
+    }
+
+    /// <summary>
+    /// Switches between the light and dark themes.
+    /// </summary>
+    /// <returns>Returns a task that completes once the theme has been switched.</returns>
+    private async Task ToggleAsync()
+    {
+        try
+        {
+            await this.JavaScript.InvokeVoidAsync("onixlabs.setTheme", this.isDark ? "light" : "dark");
+            this.isDark = !this.isDark;
+        }
+        catch (JSException)
+        {
+            // Why: site.js failed to load, so the theme can't change; the switch stays as it is rather than claim otherwise.
+        }
+    }
+}

@@ -1,0 +1,27 @@
+.character-table tbody tr.is-selected {
+    background: color-mix(in srgb, var(--heading) 8%, transparent);
+}
+
+.character-glyph {
+    width: 4.5rem;
+    color: var(--heading);
+    font-size: var(--text-xl);
+    line-height: 1;
+}
+
+.character-select {
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--heading);
+    font: inherit;
+    text-decoration: underline;
+    text-decoration-color: var(--link-decoration);
+    text-underline-offset: 0.2em;
+    cursor: pointer;
+}
+
+.character-name {
+    color: var(--heading);
+    overflow-wrap: anywhere;
+}

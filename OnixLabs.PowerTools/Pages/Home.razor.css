@@ -1,0 +1,57 @@
+/* After the main site's LibraryHero: a two-part headline over the brand bloom, and a standfirst. */
+.tools-hero {
+    padding-block: clamp(4rem, 3rem + 5vw, 7.5rem) clamp(5rem, 3.5rem + 7vw, 10rem);
+    overflow: clip;
+}
+
+.tools-hero-copy {
+    display: grid;
+    gap: 1.4rem;
+    justify-items: center;
+    width: min(100% - 2 * var(--tile-gap) - 1rem, var(--container-wide));
+    margin-inline: auto;
+    text-align: center;
+}
+
+.tools-hero h1:focus {
+    outline: none;
+}
+
+.tools-hero .gradient-text {
+    display: block;
+}
+
+.tools-hero .lead {
+    max-width: 66rem;
+    color: var(--text);
+    text-wrap: balance;
+}
+
+.tools-hero .button-pair {
+    margin-top: 0.6rem;
+}
+
+/* Bare text on the strongest part of the bloom. */
+.tools-hero .button-ghost {
+    --button-text: var(--text-on-bloom);
+}
+
+.tool-tiles {
+    padding: 0;
+}
+
+.tool-tile {
+    display: grid;
+    gap: 0.75rem;
+    align-content: start;
+    height: 100%;
+    padding: clamp(1.5rem, 1.2rem + 1vw, 2.25rem);
+}
+
+.tool-tile .icon-chip {
+    margin-bottom: 0.5rem;
+}
+
+.tool-tile .link-cta {
+    margin-top: 0.5rem;
+}

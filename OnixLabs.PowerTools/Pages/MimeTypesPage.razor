@@ -1,0 +1,58 @@
+@page "/Mime-Types"
+@layout WorkbenchLayout
+@using OnixLabs.PowerTools.Tools.Mime
+
+<ToolPage Tool="ToolCatalogue.MimeTypes">
+    <Card Title="@ToolCatalogue.MimeTypes.Name" Level="1" Icon="@ToolCatalogue.MimeTypes.Icon">
+        <FilterField Id="mime-filter" Label="Filter by extension, type or words, such as .webp, image/ or font" @bind-Value="this.filter" />
+    </Card>
+
+    <Card Title="Media types" IsFlush="true">
+        <Actions>
+            <span class="badge">@this.Matches.Count() of @MediaTypes.All.Count</span>
+        </Actions>
+        <ChildContent>
+            @if (!this.Matches.Any())
+            {
+                <p class="data-table-empty">No media types match “@this.filter”.</p>
+            }
+            else
+            {
+                <table class="data-table">
+                    <thead>
+                        <tr><th scope="col">Extensions</th><th scope="col">Media type</th><th scope="col">What it is</th></tr>
+                    </thead>
+                    <tbody>
+                        @foreach (MediaType type in this.Matches)
+                        {
+                            <tr>
+                                <td class="is-key">@type.Extensions</td>
+                                <td class="is-mono mime-type">@type.Type</td>
+                                <td>
+                                    @type.Description
+                                    @if (type.Note is not null)
+                                    {
+                                        <span class="muted mime-note">@type.Note</span>
+                                    }
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            }
+        </ChildContent>
+    </Card>
+</ToolPage>
+
+@code {
+    /// <summary>
+    /// The filter as typed.
+    /// </summary>
+    private string filter = string.Empty;
+
+    /// <summary>
+    /// Gets the media types that match the filter.
+    /// </summary>
+    /// <value>The matching types, in order.</value>
+    private IEnumerable<MediaType> Matches => MediaTypes.All.Where(type => DataFilter.Matches(this.filter, type.Extensions, type.Type, type.Description));
+}

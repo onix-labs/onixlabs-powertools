@@ -1,0 +1,11 @@
+.entity-glyph {
+    width: 5rem;
+    color: var(--heading);
+    font-size: var(--text-xl);
+    line-height: 1;
+}
+
+.entity-copy {
+    width: 3rem;
+    padding-block: 0.25rem !important;
+}

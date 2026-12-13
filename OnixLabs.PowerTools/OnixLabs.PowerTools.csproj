@@ -1,0 +1,32 @@
+<Project Sdk="Microsoft.NET.Sdk.BlazorWebAssembly">
+
+    <PropertyGroup>
+        <RootNamespace>OnixLabs.PowerTools</RootNamespace>
+        <!-- Only English text is shown, so the culture data isn't needed. -->
+        <InvariantGlobalization>true</InvariantGlobalization>
+    </PropertyGroup>
+
+    <ItemGroup>
+        <PackageReference Include="Microsoft.AspNetCore.Components.WebAssembly" Version="11.0.0" />
+        <PackageReference Include="Microsoft.AspNetCore.Components.WebAssembly.DevServer" Version="11.0.0" PrivateAssets="all" />
+        <PackageReference Include="OnixLabs.Core" Version="$(OnixLabsVersion)" />
+        <PackageReference Include="OnixLabs.Numerics" Version="$(OnixLabsVersion)" />
+        <PackageReference Include="OnixLabs.Security" Version="$(OnixLabsVersion)" />
+        <PackageReference Include="OnixLabs.Security.Cryptography" Version="$(OnixLabsVersion)" />
+    </ItemGroup>
+
+    <ItemGroup>
+        <!-- The HTML5 entities, built in, since they're small; scripts/generate_html_entities.py writes them. -->
+        <EmbeddedResource Include="Tools/Entities/html-entities.txt" LogicalName="html-entities.txt" />
+    </ItemGroup>
+
+    <ItemGroup>
+        <InternalsVisibleTo Include="OnixLabs.PowerTools.UnitTests" />
+    </ItemGroup>
+
+    <!-- GitHub Pages serves 404.html for any path it doesn't know, which lets the app route deep links itself. -->
+    <Target Name="CopyIndexTo404" AfterTargets="Publish">
+        <Copy SourceFiles="$(PublishDir)wwwroot/index.html" DestinationFiles="$(PublishDir)wwwroot/404.html" />
+    </Target>
+
+</Project>

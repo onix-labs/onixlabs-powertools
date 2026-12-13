@@ -1,0 +1,90 @@
+@page "/Number-Inspector"
+@layout WorkbenchLayout
+@using OnixLabs.PowerTools.Tools.Numbers
+
+<ToolPage Tool="ToolCatalogue.NumberInspector">
+    <Card Title="@ToolCatalogue.NumberInspector.Name" Level="1" Icon="@ToolCatalogue.NumberInspector.Icon">
+        <div class="floating-label">
+            <input id="number-input" class="input floating-label-input mono number-entry" type="text" inputmode="decimal" autocomplete="off" spellcheck="false"
+                   aria-describedby="number-help" aria-invalid="@(this.isValid ? null : "true")"
+                   @bind="this.Text" @bind:event="oninput" @bind:after="this.Inspect" />
+            <label class="floating-label-text" for="number-input">Number</label>
+        </div>
+        @if (this.isValid)
+        {
+            <p class="field-hint" id="number-help">Use a point for decimals; commas for thousands and an exponent, such as 6.022e23, are fine too.</p>
+        }
+        else
+        {
+            <p class="field-error" id="number-help"><Icon Name="warning-circle" /> That isn't a number. Use a point for decimals, such as 3.14.</p>
+        }
+    </Card>
+
+    @if (this.isValid)
+    {
+        <Card Title="Parts" IsFlush="true">
+            <table class="parts-table">
+                <tbody>
+                    @foreach (NumberPart part in this.parts)
+                    {
+                        <tr>
+                            <th scope="row">@part.Name</th>
+                            <td class="parts-value">@part.Value</td>
+                            <td class="muted">@part.Explanation</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </Card>
+
+        <Card Title="What each type stores" IsFlush="true">
+            <Actions>
+                <p class="muted card-note">Each type parses the number as code would, then shows every digit it actually holds.</p>
+            </Actions>
+            <ChildContent>
+                <table class="stored-table">
+                    <thead>
+                        <tr>
+                            <th scope="col">Type</th>
+                            <th scope="col">Stored value</th>
+                            <th scope="col">Off by</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (StoredValue stored in this.storedValues)
+                        {
+                            <tr>
+                                <th scope="row">
+                                    <code>@stored.TypeName</code>
+                                    <span class="muted stored-description">@stored.Description</span>
+                                </th>
+                                <td class="stored-value @(stored.IsInRange ? null : "is-out-of-range")">@stored.Value</td>
+                                <td>
+                                    @if (stored.IsExact)
+                                    {
+                                        <span class="badge badge-success">Exact</span>
+                                    }
+                                    else if (stored.Error is not null)
+                                    {
+                                        <code class="stored-error">@stored.Error</code>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge badge-danger">Can't hold it</span>
+                                    }
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </ChildContent>
+        </Card>
+
+        <Card Title="Formats">
+            @foreach ((string name, string specifier, string value) in this.formats)
+            {
+                <OutputField Id="@($"format-{specifier}")" Label="@($"{name} ({specifier})")" Value="@value" CopyLabel="@($"Copy {name.ToLowerInvariant()}")" />
+            }
+        </Card>
+    }
+</ToolPage>

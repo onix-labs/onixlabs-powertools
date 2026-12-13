@@ -1,0 +1,42 @@
+@* The filter at the top of a data table, filtering as it's typed. *@
+<div class="floating-label">
+    <input id="@Id" class="input floating-label-input" type="search" autocomplete="off" spellcheck="false" value="@Value" @oninput="this.OnInputAsync" />
+    <label class="floating-label-text" for="@Id">@Label</label>
+</div>
+
+@code {
+    /// <summary>
+    /// Gets or sets the identifier of the field, which the label names.
+    /// </summary>
+    /// <value>A unique element identifier, such as <c>http-filter</c>.</value>
+    [Parameter, EditorRequired]
+    public string Id { get; set; } = string.Empty;
+
+    /// <summary>
+    /// Gets or sets the field's label, which says what can be filtered by.
+    /// </summary>
+    /// <value>A short instruction, such as <c>Filter by code or words</c>.</value>
+    [Parameter, EditorRequired]
+    public string Label { get; set; } = string.Empty;
+
+    /// <summary>
+    /// Gets or sets the filter.
+    /// </summary>
+    /// <value>The filter as typed.</value>
+    [Parameter]
+    public string Value { get; set; } = string.Empty;
+
+    /// <summary>
+    /// Gets or sets the callback that receives the filter as it's typed.
+    /// </summary>
+    /// <value>The callback, which <c>@bind-Value</c> sets.</value>
+    [Parameter]
+    public EventCallback<string> ValueChanged { get; set; }
+
+    /// <summary>
+    /// Passes the filter on as it's typed.
+    /// </summary>
+    /// <param name="change">The input event, carrying the field's text.</param>
+    /// <returns>Returns a task that completes once the filter has been passed on.</returns>
+    private Task OnInputAsync(ChangeEventArgs change) => this.ValueChanged.InvokeAsync(change.Value as string ?? string.Empty);
+}

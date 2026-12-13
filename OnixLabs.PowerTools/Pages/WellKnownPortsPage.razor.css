@@ -1,0 +1,9 @@
+.port-service {
+    color: var(--heading);
+    font-weight: var(--weight-medium);
+    white-space: nowrap;
+}
+
+.port-service .badge {
+    margin-inline-start: 0.4rem;
+}

@@ -1,0 +1,35 @@
+@using OnixLabs.PowerTools.Tools.Sizes
+
+@* The ranges of a set of number types. *@
+<table class="data-table">
+    <thead>
+        <tr><th scope="col">Type</th><th scope="col">Bits</th><th scope="col">@(IsFloat ? "Smallest" : "Minimum")</th><th scope="col">@(IsFloat ? "Largest" : "Maximum")</th></tr>
+    </thead>
+    <tbody>
+        @foreach (TypeLimits limits in Limits)
+        {
+            <tr>
+                <th scope="row" class="limits-type"><code>@limits.TypeName</code><span class="muted limits-note">@limits.Note</span></th>
+                <td class="is-mono">@limits.Bits</td>
+                <td class="is-mono limits-value">@limits.Minimum</td>
+                <td class="is-mono limits-value">@limits.Maximum</td>
+            </tr>
+        }
+    </tbody>
+</table>
+
+@code {
+    /// <summary>
+    /// Gets or sets the ranges to list.
+    /// </summary>
+    /// <value>Each type's range.</value>
+    [Parameter, EditorRequired]
+    public IReadOnlyList<TypeLimits> Limits { get; set; } = [];
+
+    /// <summary>
+    /// Gets or sets a value indicating whether the types are floating-point, whose ranges run from the smallest value above zero.
+    /// </summary>
+    /// <value><see langword="true"/> for floating-point types; <see langword="false"/> for integers.</value>
+    [Parameter]
+    public bool IsFloat { get; set; }
+}

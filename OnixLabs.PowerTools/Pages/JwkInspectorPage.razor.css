@@ -1,0 +1,60 @@
+.jwk-warning {
+    display: flex;
+    gap: 0.6rem;
+    align-items: flex-start;
+    padding: 0.9rem 1rem;
+    border: var(--border-width) solid var(--danger);
+    border-radius: var(--radius-sm);
+    background: var(--danger-subtle);
+    color: var(--heading);
+    font-size: var(--text-sm);
+}
+
+.jwk-warning ::deep .icon {
+    flex: none;
+    margin-top: 0.15rem;
+    color: var(--danger);
+}
+
+.jwk-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: var(--text-sm);
+}
+
+.jwk-table th,
+.jwk-table td {
+    padding: 0.7rem 1.5rem;
+    text-align: start;
+    vertical-align: top;
+}
+
+.jwk-table tr + tr {
+    box-shadow: inset 0 var(--border-width) 0 color-mix(in srgb, var(--border) 60%, transparent);
+}
+
+.jwk-table th {
+    width: 6rem;
+}
+
+.jwk-value {
+    max-width: 0;
+    width: 50%;
+    color: var(--heading);
+    font-family: var(--font-mono);
+    overflow-wrap: anywhere;
+}
+
+.jwk-block {
+    --edge-top: var(--edge-dark);
+    --edge-bottom: var(--edge-light);
+    margin: 0;
+    padding: 1rem 1.25rem;
+    border-radius: var(--radius);
+    background: var(--surface-alt);
+    box-shadow: var(--edge-shadow);
+    color: var(--heading);
+    font-size: var(--text-sm);
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}

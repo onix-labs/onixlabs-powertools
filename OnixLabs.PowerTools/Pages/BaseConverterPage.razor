@@ -1,0 +1,42 @@
+@page "/Base-Converter"
+@layout WorkbenchLayout
+@using OnixLabs.PowerTools.Tools.Encoding
+
+<ToolPage Tool="ToolCatalogue.BaseConverter">
+    <Card Title="@ToolCatalogue.BaseConverter.Name" Level="1" Icon="@ToolCatalogue.BaseConverter.Icon">
+        <div class="floating-label">
+            <select id="input-format" class="input floating-label-input" @bind="this.InputFormatId" @bind:after="this.Convert">
+                <FormatOptions />
+            </select>
+            <label class="floating-label-text" for="input-format">Input format</label>
+        </div>
+
+        <div class="floating-label">
+            <textarea id="input-text" class="input floating-label-input mono" rows="8" spellcheck="false" aria-invalid="@(this.error is null ? null : "true")"
+                      aria-describedby="input-error" @bind="this.InputText" @bind:event="oninput" @bind:after="this.Convert"></textarea>
+            <label class="floating-label-text" for="input-text">Input text@(this.error is null ? null : " (not valid in this format)")</label>
+        </div>
+        @if (this.error is not null)
+        {
+            <p class="field-error" id="input-error"><Icon Name="warning-circle" /> @this.error</p>
+        }
+
+        <div class="converter-actions">
+            <CopyButton Text="@this.InputText" Label="Copy input" />
+            <button class="button" type="button" @onclick="this.Swap" aria-label="Swap input and output"><Icon Name="arrows-down-up" /></button>
+            <CopyButton Text="@this.outputText" Label="Copy output" />
+        </div>
+
+        <div class="floating-label">
+            <select id="output-format" class="input floating-label-input" @bind="this.OutputFormatId" @bind:after="this.Convert">
+                <FormatOptions />
+            </select>
+            <label class="floating-label-text" for="output-format">Output format</label>
+        </div>
+
+        <div class="floating-label">
+            <textarea id="output-text" class="input floating-label-input mono" rows="8" readonly spellcheck="false" value="@this.outputText"></textarea>
+            <label class="floating-label-text" for="output-text">Output text</label>
+        </div>
+    </Card>
+</ToolPage>

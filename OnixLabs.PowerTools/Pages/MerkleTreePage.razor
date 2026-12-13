@@ -1,0 +1,122 @@
+@page "/Merkle-Tree"
+@layout WorkbenchLayout
+@using OnixLabs.PowerTools.Tools.Hashing
+@using OnixLabs.PowerTools.Tools.Merkle
+@using OnixLabs.Security.Cryptography
+
+<ToolPage Tool="ToolCatalogue.MerkleTree">
+    <Card Title="@ToolCatalogue.MerkleTree.Name" Level="1" Icon="@ToolCatalogue.MerkleTree.Icon">
+        <Actions>
+            <div class="toggle-group" role="group" aria-label="What the entries are">
+                @foreach ((EntrySource source, string name) in Sources)
+                {
+                    <button type="button" class="button button-small @(source == this.source ? "button-primary" : null)"
+                            aria-pressed="@(source == this.source ? "true" : "false")" @onclick="() => this.SelectSourceAsync(source)">@name</button>
+                }
+            </div>
+        </Actions>
+        <ChildContent>
+            @if (this.source is EntrySource.Files)
+            {
+                <FileDrop Id="merkle-files" IsMultiple="true" Files="this.files" OnFileChosen="this.OnFilesChosenAsync" />
+                @if (this.isWorking)
+                {
+                    <div class="work-progress" role="progressbar" aria-label="Hashing the files" aria-valuemin="0" aria-valuemax="100" aria-valuenow="@((int)this.Progress)">
+                        <span style="width: @(this.Progress.ToString("0.#", CultureInfo.InvariantCulture))%"></span>
+                    </div>
+                }
+                <p class="field-hint">Each file is hashed in your browser with the algorithm below, and its hash is its entry. Nothing is uploaded.</p>
+            }
+            else
+            {
+                <div class="floating-label">
+                    <textarea id="merkle-entries" class="input floating-label-input mono" rows="8" spellcheck="false" aria-describedby="merkle-entries-help"
+                              aria-invalid="@(this.error is null ? null : "true")" @bind="this.EntriesText" @bind:event="oninput" @bind:after="this.BuildAsync"></textarea>
+                    <label class="floating-label-text" for="merkle-entries">Entries, one per line</label>
+                </div>
+                @if (this.error is not null)
+                {
+                    <p class="field-error" id="merkle-entries-help"><Icon Name="warning-circle" /> @this.error</p>
+                }
+                else
+                {
+                    <p class="field-hint" id="merkle-entries-help">
+                        @(this.source is EntrySource.Hex ? "Each line is the entry's bytes in hexadecimal, such as a hash you already have." : "Each line's UTF-8 bytes are its entry.")
+                        Blank lines are skipped.
+                    </p>
+                }
+            }
+
+            <div class="floating-label">
+                <select id="merkle-algorithm" class="input floating-label-input" @bind="this.AlgorithmId" @bind:after="this.BuildAsync">
+                    @foreach (HashAlgorithmOption algorithm in MerkleBuilder.Algorithms)
+                    {
+                        <option value="@algorithm.Id">@algorithm.Name</option>
+                    }
+                </select>
+                <label class="floating-label-text" for="merkle-algorithm">Hash algorithm</label>
+            </div>
+            <p class="field-hint">Built as RFC 9162 (Certificate Transparency) defines: each leaf is the hash of 0x00 and its entry, each node the hash of 0x01 and its children.</p>
+        </ChildContent>
+        <Footer>
+            <OutputField Id="merkle-root" Label="@($"Root hash ({this.entries.Count.ToString("N0", CultureInfo.InvariantCulture)} {(this.entries.Count is 1 ? "entry" : "entries")})")"
+                         Value="@(this.tree?.Hash.ToString() ?? string.Empty)" CopyLabel="Copy root hash" IsLarge="true" />
+        </Footer>
+    </Card>
+
+    @if (this.tree is not null && this.entries.Count > 0)
+    {
+        <Card Title="Leaves" IsFlush="true">
+            <table class="merkle-table">
+                <thead>
+                    <tr>
+                        <th scope="col">Index</th>
+                        <th scope="col">Entry</th>
+                        <th scope="col">Leaf hash</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach ((MerkleEntry entry, int index) in this.entries.Take(LeavesShown).Select((entry, index) => (entry, index)))
+                    {
+                        <tr class="@(index == this.LeafIndex ? "is-selected" : null)">
+                            <td class="merkle-index">@index</td>
+                            <td class="merkle-entry">@entry.Label</td>
+                            <td class="merkle-hash">@MerkleBuilder.ComputeLeafHash(entry, this.Algorithm)</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+            @if (this.entries.Count > LeavesShown)
+            {
+                <p class="muted merkle-more">…and @((this.entries.Count - LeavesShown).ToString("N0", CultureInfo.InvariantCulture)) more.</p>
+            }
+        </Card>
+
+        <Card Title="Inclusion proof">
+            <Actions>
+                <CopyButton Text="@this.inclusionJson" Label="Copy as JSON" />
+            </Actions>
+            <ChildContent>
+                <div class="field-row">
+                    <Stepper T="int" Id="merkle-leaf" Label="@($"Leaf index (0 to {this.entries.Count - 1})")" @bind-Value="this.LeafIndex" @bind-Value:after="this.Prove" />
+                </div>
+                <ProofResult IsValid="this.isInclusionValid" Summary="@($"Proves entry {this.LeafIndex} is in the tree of {this.entries.Count} with the root above.")"
+                             Path="this.inclusionPath" />
+            </ChildContent>
+        </Card>
+
+        <Card Title="Consistency proof">
+            <Actions>
+                <CopyButton Text="@this.consistencyJson" Label="Copy as JSON" />
+            </Actions>
+            <ChildContent>
+                <div class="field-row">
+                    <Stepper T="int" Id="merkle-from" Label="@($"Earlier tree size (1 to {this.entries.Count})")" @bind-Value="this.FromCount" @bind-Value:after="this.Prove" />
+                </div>
+                <OutputField Id="merkle-from-root" Label="@($"Root of the first {this.FromCount}")" Value="@this.fromRoot" CopyLabel="Copy earlier root" />
+                <ProofResult IsValid="this.isConsistencyValid" Summary="@($"Proves the tree of {this.entries.Count} only added to the tree of its first {this.FromCount}.")"
+                             Path="this.consistencyPath" />
+            </ChildContent>
+        </Card>
+    }
+</ToolPage>

@@ -1,0 +1,12 @@
+@using OnixLabs.PowerTools.Tools.Encoding
+
+@* The options of a format list, grouped by family. *@
+@foreach (IGrouping<string, TextFormat> family in TextFormats.All.GroupBy(format => format.Family))
+{
+    <optgroup label="@family.Key">
+        @foreach (TextFormat format in family)
+        {
+            <option value="@format.Id">@format.Name</option>
+        }
+    </optgroup>
+}

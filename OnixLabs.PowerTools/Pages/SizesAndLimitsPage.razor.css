@@ -1,0 +1,17 @@
+.size-name {
+    margin-inline-start: 0.4rem;
+    font-family: var(--font-body);
+    font-weight: var(--weight-normal);
+}
+
+.size-value {
+    color: var(--heading);
+}
+
+.data-table tbody tr.is-selected {
+    background: color-mix(in srgb, var(--heading) 8%, transparent);
+}
+
+.card-note {
+    font-size: var(--text-sm);
+}

@@ -1,0 +1,4 @@
+/* The format toggles fill the header beside Copy all, as they filled the old card's header. */
+.guid-format {
+    flex: 1 1 24rem;
+}

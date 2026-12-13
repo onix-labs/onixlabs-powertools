@@ -1,0 +1,61 @@
+@page "/Well-Known-Ports"
+@layout WorkbenchLayout
+@using OnixLabs.PowerTools.Tools.Ports
+
+<ToolPage Tool="ToolCatalogue.WellKnownPorts">
+    <Card Title="@ToolCatalogue.WellKnownPorts.Name" Level="1" Icon="@ToolCatalogue.WellKnownPorts.Icon">
+        <FilterField Id="ports-filter" Label="Filter by number or service, such as 5432, postgres or mail" @bind-Value="this.filter" />
+        <p class="field-hint">Most are registered to their service with IANA. Those marked “Convention” are just widely used defaults, registered to something else or nothing.</p>
+    </Card>
+
+    <Card Title="Ports" IsFlush="true">
+        <Actions>
+            <span class="badge">@this.Matches.Count() of @WellKnownPorts.All.Count</span>
+        </Actions>
+        <ChildContent>
+            @if (!this.Matches.Any())
+            {
+                <p class="data-table-empty">No ports match “@this.filter”.</p>
+            }
+            else
+            {
+                <table class="data-table">
+                    <thead>
+                        <tr><th scope="col">Port</th><th scope="col">Transport</th><th scope="col">Service</th><th scope="col">What it's for</th></tr>
+                    </thead>
+                    <tbody>
+                        @foreach (WellKnownPort port in this.Matches)
+                        {
+                            <tr>
+                                <td class="is-key">@port.Number</td>
+                                <td class="is-mono">@port.Transport</td>
+                                <td class="port-service">
+                                    @port.Service
+                                    @if (port.IsConvention)
+                                    {
+                                        <span class="badge badge-outline">Convention</span>
+                                    }
+                                </td>
+                                <td>@port.Description</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            }
+        </ChildContent>
+    </Card>
+</ToolPage>
+
+@code {
+    /// <summary>
+    /// The filter as typed.
+    /// </summary>
+    private string filter = string.Empty;
+
+    /// <summary>
+    /// Gets the ports that match the filter.
+    /// </summary>
+    /// <value>The matching ports, in order.</value>
+    private IEnumerable<WellKnownPort> Matches =>
+        WellKnownPorts.All.Where(port => DataFilter.Matches(this.filter, port.Number.ToString(CultureInfo.InvariantCulture), port.Service, port.Description, port.Transport));
+}

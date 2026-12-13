@@ -1,0 +1,45 @@
+@page "/Ratio-Calculator"
+@layout WorkbenchLayout
+@using OnixLabs.PowerTools.Tools.Ratios
+
+<ToolPage Tool="ToolCatalogue.RatioCalculator">
+    <Card Title="@ToolCatalogue.RatioCalculator.Name" Level="1" Icon="@ToolCatalogue.RatioCalculator.Icon">
+        <ChildContent>
+            <div class="proportion">
+                @foreach (RatioTerm term in Enum.GetValues<RatioTerm>())
+                {
+                    <Stepper T="BigDecimal" Id="@($"term-{term}")" Label="@TermNames[term]" IsWhole="false" Value="this.terms[term]"
+                             ValueChanged="value => this.SetTerm(term, value)" OnStepped="this.OnStepped" />
+
+                    @if (term is RatioTerm.A or RatioTerm.C)
+                    {
+                        <span class="ratio-colon" aria-hidden="true">:</span>
+                    }
+
+                    @if (term is RatioTerm.B)
+                    {
+                        @foreach ((RatioLocks pair, string label) in LockNames)
+                        {
+                            bool isLocked = this.locks.HasFlag(pair);
+                            <button class="button ratio-lock @(pair is RatioLocks.Antecedents ? "is-antecedents" : "is-consequents") @(isLocked ? "button-primary" : null)" type="button" aria-pressed="@(isLocked ? "true" : "false")"
+                                    aria-label="@label" title="@label" @onclick="() => this.ToggleLock(pair)">
+                                <Icon Name="@(isLocked ? "lock-simple" : "lock-simple-open")" />
+                            </button>
+                        }
+                    }
+                }
+            </div>
+        </ChildContent>
+        <Footer>
+            <div class="card-footer-row">
+                <p class="muted ratio-simplest" aria-live="polite">
+                    @if (this.Simplest is string simplest)
+                    {
+                        <text>A : B in its simplest form is <strong>@simplest</strong>.</text>
+                    }
+                </p>
+                <button class="button button-primary" type="button" @onclick="this.Calculate">Calculate</button>
+            </div>
+        </Footer>
+    </Card>
+</ToolPage>

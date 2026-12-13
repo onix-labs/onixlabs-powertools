@@ -1,0 +1,4 @@
+<Solution>
+  <Project Path="OnixLabs.PowerTools/OnixLabs.PowerTools.csproj" />
+  <Project Path="OnixLabs.PowerTools.UnitTests/OnixLabs.PowerTools.UnitTests.csproj" />
+</Solution>

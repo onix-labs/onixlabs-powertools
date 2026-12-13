@@ -1,0 +1,65 @@
+.ascii-scroll {
+    overflow-x: auto;
+}
+
+/* Each base in its own brand ink, as the old table coloured them, so a column can be followed down 256 rows. */
+.ascii-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-family: var(--font-mono);
+    font-size: var(--text-sm);
+    font-variant-numeric: tabular-nums;
+}
+
+.ascii-table th,
+.ascii-table td {
+    padding: 0.45rem 1.25rem;
+    text-align: start;
+    white-space: nowrap;
+}
+
+.ascii-table thead th {
+    position: sticky;
+    top: 0;
+    background: var(--surface);
+    color: var(--heading);
+    font-family: var(--font-body);
+    font-weight: var(--weight-semibold);
+    box-shadow: inset 0 calc(-1 * var(--border-width)) 0 var(--border);
+}
+
+.ascii-table tbody th {
+    color: var(--heading);
+    font-weight: var(--weight-medium);
+}
+
+.ascii-table tbody tr:hover {
+    background: color-mix(in srgb, var(--heading) 6%, transparent);
+}
+
+.ascii-table tbody tr + tr {
+    box-shadow: inset 0 var(--border-width) 0 color-mix(in srgb, var(--border) 60%, transparent);
+}
+
+.ascii-binary { color: var(--text-muted); }
+.ascii-octal { color: var(--ink-amber); }
+.ascii-hex { color: var(--ink-cyan); }
+.ascii-unicode { color: var(--ink-blue); }
+
+.ascii-glyph-heading,
+.ascii-glyph {
+    text-align: end !important;
+}
+
+/* The glyphs in the IBM PC's own BIOS font, so the box-drawing characters join up as they did on screen. */
+.ascii-glyph {
+    color: var(--ink-rose);
+    font-family: 'vga', var(--font-mono);
+    font-size: 1rem;
+    line-height: 1;
+}
+
+.ascii-glyph.is-named {
+    font-family: var(--font-mono);
+    font-size: var(--text-xs);
+}

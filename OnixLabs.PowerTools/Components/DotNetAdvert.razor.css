@@ -1,0 +1,66 @@
+/* Ported from the main site's Advert.astro; keep the two in step. */
+
+.advert {
+    padding-top: 0;
+}
+
+.advert-block {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2rem;
+    align-items: center;
+    padding: clamp(1.75rem, 1rem + 4vw, 4.5rem);
+    box-shadow: none;
+}
+
+.advert-copy {
+    display: grid;
+    gap: 2rem;
+    justify-items: start;
+}
+
+.advert-copy .section-header {
+    max-width: none;
+    margin-bottom: 0;
+}
+
+.advert-copy .section-header h2 {
+    font-size: var(--text-4xl);
+}
+
+.advert-copy .lead {
+    color: var(--text);
+    font-size: var(--text-lg);
+}
+
+.advert-copy .headline-muted {
+    display: block;
+    color: inherit;
+}
+
+.advert-logo {
+    order: -1;
+    width: 6rem;
+}
+
+.advert-block::after {
+    width: 40%;
+}
+
+@media (max-width: 59.99rem) {
+    .advert-block::after {
+        content: none;
+    }
+}
+
+@media (min-width: 60rem) {
+    .advert-block {
+        grid-template-columns: minmax(0, 1fr) auto;
+        gap: 5rem;
+    }
+
+    .advert-logo {
+        order: 0;
+        width: 14rem;
+    }
+}

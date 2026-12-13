@@ -1,0 +1,34 @@
+@* The main site's footer. Every link goes back to www.onixlabs.io. *@
+<footer class="site-footer">
+    <div class="container-wide">
+        <div class="footer-grid">
+            <div class="footer-brand">
+                <img class="footer-logo footer-logo-light" src="images/logo-full-light.webp" alt="ONIXLabs" width="153" height="29" loading="lazy" />
+                <img class="footer-logo footer-logo-dark" src="images/logo-full-dark.webp" alt="ONIXLabs" width="153" height="29" loading="lazy" />
+                <p class="footer-tagline">Think beyond code. Build beyond limits.</p>
+                <ul class="social" role="list">
+                    <li>
+                        <a href="https://x.com/onix_labs" target="_blank" rel="noopener noreferrer">
+                            <Icon Name="x-logo" />
+                            <span class="visually-hidden">ONIXLabs on X (Twitter) (opens in a new tab)</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="https://github.com/onix-labs" target="_blank" rel="noopener noreferrer">
+                            <Icon Name="github-logo" />
+                            <span class="visually-hidden">ONIXLabs on GitHub (opens in a new tab)</span>
+                        </a>
+                    </li>
+                    <li><a class="footer-email" href="mailto:admin@onixlabs.io">admin@onixlabs.io</a></li>
+                </ul>
+            </div>
+
+            <FooterColumn Id="footer-products" Heading="Products" Links="SiteLinks.Products" />
+            <FooterColumn Id="footer-company" Heading="Company" Links="SiteLinks.Company" />
+            <FooterColumn Id="footer-legal" Heading="Legal" Links="SiteLinks.Legal" />
+            <FooterColumn Id="footer-responsibility" Heading="Responsibility" Links="SiteLinks.Responsibility" />
+        </div>
+
+        <p class="footer-copyright">&copy; 2020&ndash;@DateTime.Now.Year ONIXLabs. All rights reserved.</p>
+    </div>
+</footer>

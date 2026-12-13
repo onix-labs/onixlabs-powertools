@@ -1,0 +1,7 @@
+.token-strength {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.6rem;
+    font-size: var(--text-sm);
+}

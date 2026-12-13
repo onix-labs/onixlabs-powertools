@@ -1,0 +1,16 @@
+.limits-type {
+    color: var(--heading);
+    font-weight: var(--weight-medium);
+}
+
+.limits-note {
+    display: block;
+    font-size: var(--text-xs);
+    font-weight: var(--weight-normal);
+}
+
+.limits-value {
+    max-width: 0;
+    width: 40%;
+    color: var(--heading);
+}

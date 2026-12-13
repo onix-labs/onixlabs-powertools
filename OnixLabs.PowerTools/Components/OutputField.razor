@@ -1,0 +1,54 @@
+@* A read-only result with a copy button joined to it, as the old site showed every hash, token, GUID and colour. *@
+<div class="input-group output-field @(IsLarge ? "is-large" : null)">
+    @if (Label is null)
+    {
+        <div class="output-plain">
+            <input class="input mono" type="text" readonly value="@Value" aria-label="@CopyLabel" />
+        </div>
+    }
+    else
+    {
+        <div class="floating-label">
+            <input id="@Id" class="input floating-label-input mono" type="text" readonly value="@Value" />
+            <label class="floating-label-text" for="@Id">@Label</label>
+        </div>
+    }
+    <CopyButton Text="@Value" Label="@CopyLabel" IconOnly="true" />
+</div>
+
+@code {
+    /// <summary>
+    /// Gets or sets the identifier of the field, which the label names.
+    /// </summary>
+    /// <value>A unique element identifier; needed only with a <see cref="Label"/>.</value>
+    [Parameter]
+    public string Id { get; set; } = string.Empty;
+
+    /// <summary>
+    /// Gets or sets the label shown inside the field.
+    /// </summary>
+    /// <value>A short label, such as <c>CSS (HEX)</c>, or <see langword="null"/> for none, as in a list of tokens.</value>
+    [Parameter]
+    public string? Label { get; set; }
+
+    /// <summary>
+    /// Gets or sets the result.
+    /// </summary>
+    /// <value>The text shown and copied.</value>
+    [Parameter, EditorRequired]
+    public string Value { get; set; } = string.Empty;
+
+    /// <summary>
+    /// Gets or sets the copy button's accessible name.
+    /// </summary>
+    /// <value>A short label, such as <c>Copy token</c>.</value>
+    [Parameter]
+    public string CopyLabel { get; set; } = "Copy";
+
+    /// <summary>
+    /// Gets or sets a value indicating whether the result is set large, as the old site set tokens and GUIDs.
+    /// </summary>
+    /// <value><see langword="true"/> for large text; otherwise, <see langword="false"/>.</value>
+    [Parameter]
+    public bool IsLarge { get; set; }
+}

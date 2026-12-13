@@ -1,0 +1,352 @@
+/* The calculator beside its tape on wide screens; the tape drops below it on narrow ones. */
+.calculator-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.5rem;
+    align-items: start;
+}
+
+@media (min-width: 72rem) {
+    .calculator-layout {
+        grid-template-columns: minmax(0, 30rem) minmax(0, 1fr);
+    }
+}
+
+/*
+ * The body of the calculator: a dark, raised case in either theme, as a pocket calculator is. It takes the site's dark palette
+ * (tokens.css), so the mode buttons and stepper inside it are drawn in their dark colours too.
+ */
+.calc-device {
+    --edge-top: rgba(255, 255, 255, 0.12);
+    --edge-bottom: #000000;
+    display: grid;
+    gap: 1rem;
+    width: 100%;
+    max-width: 30rem;
+    padding: 1.25rem;
+    border-radius: var(--radius-xl);
+    background: linear-gradient(160deg, #3a4047, #24282d 60%);
+    color: var(--text);
+    box-shadow: var(--edge-shadow), var(--shadow-lg);
+}
+
+.calc-modes {
+    display: grid;
+    gap: 0.75rem;
+}
+
+/* The display: a grey-green LCD, set into the case, with its annunciators across the top, the expression, then the result. */
+.calc-display {
+    display: grid;
+    gap: 0.25rem;
+    padding: 0.75rem 1rem 1rem;
+    border-radius: var(--radius);
+    background: linear-gradient(180deg, #b9c6ad, #cdd8c1);
+    color: #1d2618;
+    box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.45), inset 0 0 0 1px rgba(0, 0, 0, 0.35);
+}
+
+.calc-annunciators {
+    display: flex;
+    gap: 0.9rem;
+    font-family: var(--font-mono);
+    font-size: 0.65rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    color: rgba(29, 38, 24, 0.16);
+}
+
+.calc-annunciators .is-on {
+    color: #1d2618;
+}
+
+.calc-expression {
+    width: 100%;
+    padding: 0.15rem 0;
+    border: 0;
+    background: transparent;
+    color: #1d2618;
+    font-family: var(--font-mono);
+    font-size: var(--text-lg);
+    text-align: end;
+    caret-color: #1d2618;
+}
+
+.calc-expression::placeholder {
+    color: rgba(29, 38, 24, 0.35);
+}
+
+.calc-expression:focus-visible {
+    outline: none;
+}
+
+.calc-display:focus-within {
+    box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.45), inset 0 0 0 1px rgba(0, 0, 0, 0.35), 0 0 0 3px var(--focus-ring);
+}
+
+.calc-result {
+    display: grid;
+    justify-items: end;
+    gap: 0.15rem;
+    min-height: 2.75rem;
+    text-align: end;
+}
+
+/* At most four lines show, ending on a whole line; a longer result scrolls within the display. */
+.calc-value {
+    max-width: 100%;
+    max-height: calc(4 * 1.15em);
+    overflow-y: auto;
+    font-family: var(--font-mono);
+    font-size: var(--text-3xl);
+    font-weight: 600;
+    line-height: 1.15;
+    letter-spacing: -0.02em;
+    overflow-wrap: anywhere;
+}
+
+.calc-value.is-long {
+    font-size: var(--text-xl);
+}
+
+.calc-value.is-very-long {
+    font-size: var(--text-base);
+}
+
+.calc-value.is-idle {
+    color: rgba(29, 38, 24, 0.35);
+}
+
+/* Straight after equals, the answer is the one thing on the display that matters. */
+.calc-result.is-answer .calc-value {
+    text-decoration: underline;
+    text-decoration-thickness: 2px;
+    text-underline-offset: 0.2em;
+}
+
+.calc-approximation {
+    font-family: var(--font-mono);
+    font-size: var(--text-xs);
+}
+
+.calc-error {
+    font-size: var(--text-sm);
+    font-weight: 600;
+    line-height: 1.35;
+}
+
+/* The keypad: five keys to a row, the scientific ones smaller, above the larger digits and operators. */
+.calc-keys {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 0.5rem;
+}
+
+.calc-keys.is-main {
+    gap: 0.6rem;
+}
+
+.calc-key {
+    --key-bg: #4b5259;
+    --key-text: #ffffff;
+    --edge-top: rgba(255, 255, 255, 0.18);
+    --edge-bottom: rgba(0, 0, 0, 0.6);
+    min-height: 3rem;
+    padding: 0 0.25rem;
+    border: 0;
+    border-radius: var(--radius-sm);
+    background: var(--key-bg);
+    color: var(--key-text);
+    box-shadow: var(--edge-shadow), 0 2px 0 rgba(0, 0, 0, 0.45);
+    font-family: var(--font-body);
+    font-size: var(--text-lg);
+    font-weight: 500;
+    line-height: 1;
+    transition: filter var(--duration), transform 60ms ease, box-shadow 60ms ease;
+}
+
+.calc-keys.is-scientific .calc-key {
+    min-height: 2.4rem;
+    font-size: var(--text-sm);
+}
+
+.calc-key.is-function {
+    --key-bg: #2f343a;
+    --key-text: #dee2e6;
+}
+
+.calc-key.is-operator {
+    --key-bg: #646b73;
+}
+
+.calc-keys.is-scientific .calc-key.is-operator {
+    --key-bg: #2f343a;
+    --key-text: #dee2e6;
+}
+
+.calc-key.is-delete,
+.calc-key.is-clear {
+    --key-bg: #b8452f;
+    font-size: var(--text-sm);
+    font-weight: 600;
+    letter-spacing: 0.04em;
+}
+
+.calc-key.is-equals {
+    --key-bg: #f8f9fa;
+    --key-text: #212529;
+    font-size: var(--text-2xl);
+}
+
+.calc-key:hover:not(:disabled) {
+    filter: brightness(1.15);
+}
+
+.calc-key:active:not(:disabled) {
+    transform: translateY(2px);
+    box-shadow: var(--edge-shadow);
+}
+
+.calc-key:disabled {
+    opacity: 0.3;
+    cursor: not-allowed;
+}
+
+/* Prose with code in it: a block, not the row the site's hint style lays out for an icon and its message. */
+.calc-help {
+    display: block;
+    font-size: var(--text-xs);
+}
+
+/* The tape: every kept result, newest first, set like a till roll's print. */
+.calc-tape {
+    --edge-top: var(--edge-dark);
+    --edge-bottom: var(--edge-light);
+    display: grid;
+    gap: 0.75rem;
+    align-content: start;
+    min-height: 100%;
+    padding: 1rem 1.25rem;
+    border-radius: var(--radius-lg);
+    background: var(--surface-alt);
+    box-shadow: var(--edge-shadow);
+}
+
+.calc-tape-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+}
+
+.calc-tape-heading h2 {
+    font-family: var(--font-mono);
+    font-size: var(--text-xs);
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+}
+
+.calc-tape-empty {
+    font-size: var(--text-sm);
+}
+
+.calc-tape-entries {
+    display: grid;
+    padding: 0;
+}
+
+.calc-tape-entry {
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+    border-bottom: 1px dashed var(--border-strong);
+}
+
+.calc-tape-entry:last-child {
+    border-bottom: 0;
+}
+
+.calc-tape-reuse {
+    display: grid;
+    gap: 0.15rem;
+    flex: 1;
+    min-width: 0;
+    padding: 0.6rem 0.25rem;
+    border: 0;
+    background: transparent;
+    color: var(--text);
+    font-family: var(--font-mono);
+    text-align: end;
+}
+
+.calc-tape-reuse:hover .calc-tape-value {
+    text-decoration: underline;
+}
+
+.calc-tape-expression {
+    color: var(--text-muted);
+    font-size: var(--text-sm);
+    overflow-wrap: anywhere;
+}
+
+.calc-tape-value {
+    color: var(--heading);
+    font-weight: 600;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.calc-tape-mode {
+    color: var(--text-muted);
+    font-size: 0.65rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+}
+
+.reference-hint {
+    font-size: var(--text-sm);
+}
+
+.reference-operators {
+    color: var(--text-muted);
+    font-size: var(--text-sm);
+    line-height: 2;
+}
+
+.reference-operators code,
+.reference-item code {
+    padding: 0.1rem 0.4rem;
+    border-radius: var(--radius-sm);
+    background: var(--code-bg);
+    color: var(--heading);
+}
+
+.reference {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(16rem, 1fr));
+    gap: 0.25rem 1rem;
+    padding: 0;
+}
+
+.reference-item {
+    display: grid;
+    gap: 0.25rem;
+    align-content: start;
+    justify-items: start;
+    width: 100%;
+    height: 100%;
+    padding: 0.6rem 0.75rem;
+    border: 0;
+    border-radius: var(--radius);
+    background: transparent;
+    color: var(--text);
+    font-size: var(--text-sm);
+    text-align: start;
+}
+
+.reference-item:hover {
+    background: color-mix(in srgb, var(--heading) 6%, transparent);
+}

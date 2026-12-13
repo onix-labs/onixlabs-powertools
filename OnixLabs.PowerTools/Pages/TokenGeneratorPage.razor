@@ -1,0 +1,75 @@
+@page "/Token-Generator"
+@layout WorkbenchLayout
+@using OnixLabs.PowerTools.Tools.Tokens
+
+<ToolPage Tool="ToolCatalogue.TokenGenerator">
+    <Card Title="@ToolCatalogue.TokenGenerator.Name" Level="1" Icon="@ToolCatalogue.TokenGenerator.Icon">
+        <ChildContent>
+            <div class="field-row">
+                <div class="floating-label">
+                    <select id="token-source" class="input floating-label-input" @bind="this.source">
+                        <option value="secure">Secure random</option>
+                        <option value="seeded">Pseudo-random (seeded, not secure)</option>
+                    </select>
+                    <label class="floating-label-text" for="token-source">Random number generator</label>
+                </div>
+                @if (this.IsSeeded)
+                {
+                    <div class="input-group">
+                        <div class="floating-label">
+                            <input id="token-seed" class="input floating-label-input number-input" type="text" inputmode="numeric" autocomplete="off"
+                                   @bind="this.seed" @bind:event="oninput" />
+                            <label class="floating-label-text" for="token-seed">Seed</label>
+                        </div>
+                        <button class="button" type="button" aria-label="Pick a random seed" @onclick="this.RandomizeSeed"><Icon Name="dice-five" /></button>
+                    </div>
+                }
+            </div>
+
+            <div class="field-row">
+                <Stepper T="int" Id="token-length" Label="Length" @bind-Value="this.Length" />
+                <Stepper T="int" Id="token-count" Label="Amount" @bind-Value="this.Count" />
+            </div>
+
+            <div class="toggle-group" role="group" aria-label="Characters">
+                @foreach (TokenCharacterSet set in TokenCharacterSet.All)
+                {
+                    bool isOn = this.selectedSets.Contains(set.Id);
+                    <button type="button" class="button @(isOn ? "button-primary" : null)" aria-pressed="@(isOn ? "true" : "false")" title="@set.Characters"
+                            @onclick="() => this.ToggleSet(set.Id)">@set.Name</button>
+                }
+            </div>
+        </ChildContent>
+        <Footer>
+            <div class="card-footer-row">
+                <p class="token-strength" aria-live="polite">
+                    @if (this.Alphabet.Length is 0)
+                    {
+                        <span class="field-error"><Icon Name="warning-circle" /> Choose at least one set of characters.</span>
+                    }
+                    else
+                    {
+                        <span class="badge @this.StrengthClass">@this.StrengthName</span>
+                        <span class="muted">@this.Entropy.ToString("N0", CultureInfo.InvariantCulture) bits of randomness</span>
+                    }
+                </p>
+                <button class="button button-primary" type="button" disabled="@(this.Alphabet.Length is 0)" @onclick="this.Generate">Create</button>
+            </div>
+        </Footer>
+    </Card>
+
+    @if (this.tokens.Count > 0)
+    {
+        <Card Title="@(this.tokens.Count is 1 ? "Your token" : "Your tokens")">
+            <Actions>
+                <CopyButton Text="@string.Join(Environment.NewLine, this.tokens)" Label="Copy all" />
+            </Actions>
+            <ChildContent>
+                @foreach (string token in this.tokens)
+                {
+                    <OutputField Value="@token" CopyLabel="Copy token" IsLarge="true" />
+                }
+            </ChildContent>
+        </Card>
+    }
+</ToolPage>

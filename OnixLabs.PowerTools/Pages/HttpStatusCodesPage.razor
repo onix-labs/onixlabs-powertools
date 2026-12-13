@@ -1,0 +1,61 @@
+@page "/Http-Status-Codes"
+@layout WorkbenchLayout
+@using OnixLabs.PowerTools.Tools.Http
+
+<ToolPage Tool="ToolCatalogue.HttpStatusCodes">
+    <Card Title="@ToolCatalogue.HttpStatusCodes.Name" Level="1" Icon="@ToolCatalogue.HttpStatusCodes.Icon">
+        <FilterField Id="http-filter" Label="Filter by code or words, such as 404, redirect or cache" @bind-Value="this.filter" />
+    </Card>
+
+    <Card Title="Status codes" IsFlush="true">
+        <Actions>
+            <span class="badge">@this.Matches.Count() of @HttpStatuses.All.Count</span>
+        </Actions>
+        <ChildContent>
+            @if (!this.Matches.Any())
+            {
+                <p class="data-table-empty">No status codes match “@this.filter”.</p>
+            }
+            else
+            {
+                <table class="data-table">
+                    <thead>
+                        <tr><th scope="col">Code</th><th scope="col">Name</th><th scope="col">Meaning</th><th scope="col">Defined in</th></tr>
+                    </thead>
+                    <tbody>
+                        @foreach (IGrouping<string, HttpStatus> statusClass in this.Matches.GroupBy(status => status.Class))
+                        {
+                            <tr class="group-row"><th scope="rowgroup" colspan="4">@statusClass.Key</th></tr>
+                            @foreach (HttpStatus status in statusClass)
+                            {
+                                <tr>
+                                    <td class="is-key">@status.Code</td>
+                                    <td class="http-name">@status.Name</td>
+                                    <td>@status.Meaning</td>
+                                    <td class="http-spec">
+                                        <a href="@($"https://www.rfc-editor.org/rfc/{status.Specification.Replace(" ", string.Empty).ToLowerInvariant()}")" target="_blank"
+                                           rel="noopener noreferrer">@status.Specification<span class="visually-hidden"> (opens in a new tab)</span></a>
+                                    </td>
+                                </tr>
+                            }
+                        }
+                    </tbody>
+                </table>
+            }
+        </ChildContent>
+    </Card>
+</ToolPage>
+
+@code {
+    /// <summary>
+    /// The filter as typed.
+    /// </summary>
+    private string filter = string.Empty;
+
+    /// <summary>
+    /// Gets the status codes that match the filter.
+    /// </summary>
+    /// <value>The matching codes, in order.</value>
+    private IEnumerable<HttpStatus> Matches =>
+        HttpStatuses.All.Where(status => DataFilter.Matches(this.filter, status.Code.ToString(CultureInfo.InvariantCulture), status.Name, status.Meaning, status.Class));
+}

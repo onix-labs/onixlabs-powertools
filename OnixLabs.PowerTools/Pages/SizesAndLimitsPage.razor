@@ -1,0 +1,120 @@
+@page "/Sizes-And-Limits"
+@layout WorkbenchLayout
+@using OnixLabs.PowerTools.Tools.Sizes
+
+<ToolPage Tool="ToolCatalogue.SizesAndLimits">
+    <Card Title="@ToolCatalogue.SizesAndLimits.Name" Level="1" Icon="@ToolCatalogue.SizesAndLimits.Icon">
+        <div class="field-row">
+            <div class="floating-label">
+                <input id="size-value" class="input floating-label-input mono" type="text" inputmode="decimal" autocomplete="off" aria-invalid="@(this.isValid ? null : "true")"
+                       @bind="this.ValueText" @bind:event="oninput" @bind:after="this.Convert" />
+                <label class="floating-label-text" for="size-value">Size</label>
+            </div>
+            <div class="floating-label">
+                <select id="size-unit" class="input floating-label-input" @bind="this.UnitSymbol" @bind:after="this.Convert">
+                    <optgroup label="Decimal (SI), powers of 1,000">
+                        @foreach (SizeUnit unit in SizesAndLimits.DecimalUnits)
+                        {
+                            <option value="@unit.Symbol">@unit.Symbol (@unit.Name)</option>
+                        }
+                    </optgroup>
+                    <optgroup label="Binary (IEC), powers of 1,024">
+                        @foreach (SizeUnit unit in SizesAndLimits.BinaryUnits)
+                        {
+                            <option value="@unit.Symbol">@unit.Symbol (@unit.Name)</option>
+                        }
+                    </optgroup>
+                </select>
+                <label class="floating-label-text" for="size-unit">Unit</label>
+            </div>
+        </div>
+        <p class="@(this.isValid ? "field-hint" : "field-error")">
+            @(this.isValid ? "A kilobyte (kB) is 1,000 bytes; a kibibyte (KiB) is 1,024. Operating systems often say KB or GB when they mean KiB or GiB." : "Enter a number, such as 1.5.")
+        </p>
+    </Card>
+
+    <Card Title="In every unit" IsFlush="true">
+        <table class="data-table">
+            <thead><tr><th scope="col">Unit</th><th scope="col">Value</th><th scope="col">One unit is</th></tr></thead>
+            <tbody>
+                @foreach ((SizeUnit unit, string value) in this.conversions)
+                {
+                    <tr class="@(unit.Symbol == this.UnitSymbol ? "is-selected" : null)">
+                        <td class="is-key">@unit.Symbol <span class="muted size-name">@unit.Name</span></td>
+                        <td class="is-mono size-value">@value</td>
+                        <td class="is-mono muted">@unit.Power</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </Card>
+
+    <Card Title="Integer types" IsFlush="true">
+        <LimitsTable Limits="SizesAndLimits.IntegerLimits" />
+    </Card>
+
+    <Card Title="Floating-point types" IsFlush="true">
+        <Actions>
+            <p class="muted card-note">The smallest is the smallest value above zero: Epsilon, for the IEEE 754 types.</p>
+        </Actions>
+        <ChildContent>
+            <LimitsTable Limits="SizesAndLimits.FloatLimits" IsFloat="true" />
+        </ChildContent>
+    </Card>
+
+    <Card Title="Powers of two" IsFlush="true">
+        <table class="data-table">
+            <thead><tr><th scope="col">Power</th><th scope="col">Value</th></tr></thead>
+            <tbody>
+                @foreach ((int exponent, string value) in SizesAndLimits.PowersOfTwo)
+                {
+                    <tr>
+                        <td class="is-key">2<sup>@exponent</sup></td>
+                        <td class="is-mono size-value">@value</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </Card>
+</ToolPage>
+
+@code {
+    /// <summary>
+    /// The size in every unit.
+    /// </summary>
+    private IReadOnlyList<(SizeUnit Unit, string Value)> conversions = [];
+
+    /// <summary>
+    /// A value indicating whether the size as typed is a number.
+    /// </summary>
+    private bool isValid = true;
+
+    /// <summary>
+    /// Gets or sets the size as typed.
+    /// </summary>
+    /// <value>The size, starting at one.</value>
+    private string ValueText { get; set; } = "1";
+
+    /// <summary>
+    /// Gets or sets the symbol of the size's unit.
+    /// </summary>
+    /// <value>The symbol of one of the units, starting with GiB.</value>
+    private string UnitSymbol { get; set; } = "GiB";
+
+    /// <summary>
+    /// Converts the starting size, so the page opens with an example.
+    /// </summary>
+    protected override void OnInitialized() => this.Convert();
+
+    /// <summary>
+    /// Converts the size to every unit.
+    /// </summary>
+    private void Convert()
+    {
+        this.isValid = BigDecimal.TryParse(this.ValueText.Trim().Replace(",", string.Empty, StringComparison.Ordinal), NumberStyles.Float, CultureInfo.InvariantCulture,
+            out BigDecimal value);
+
+        if (this.isValid)
+            this.conversions = SizesAndLimits.Convert(value, SizesAndLimits.AllUnits.First(unit => unit.Symbol == this.UnitSymbol));
+    }
+}

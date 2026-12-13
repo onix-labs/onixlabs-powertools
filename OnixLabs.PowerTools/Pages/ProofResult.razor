@@ -1,0 +1,50 @@
+@* What a Merkle proof proves, whether it checked out, and the hashes it's made of. *@
+<div class="proof-result">
+    <p class="proof-summary">
+        @if (IsValid)
+        {
+            <span class="badge badge-success">Verified</span>
+        }
+        else
+        {
+            <span class="badge badge-danger">Doesn't verify</span>
+        }
+        <span class="muted">@Summary</span>
+    </p>
+    @if (Path.Count is 0)
+    {
+        <p class="muted proof-empty">The path is empty: nothing beyond the roots is needed.</p>
+    }
+    else
+    {
+        <ol class="proof-path" role="list">
+            @foreach ((string hash, int step) in Path.Select((hash, step) => (hash, step)))
+            {
+                <li><span class="proof-step">@(step + 1)</span><code>@hash</code></li>
+            }
+        </ol>
+    }
+</div>
+
+@code {
+    /// <summary>
+    /// Gets or sets a value indicating whether the proof checked out against the roots.
+    /// </summary>
+    /// <value><see langword="true"/> if it verified; otherwise, <see langword="false"/>.</value>
+    [Parameter]
+    public bool IsValid { get; set; }
+
+    /// <summary>
+    /// Gets or sets what the proof proves.
+    /// </summary>
+    /// <value>A sentence in plain words.</value>
+    [Parameter, EditorRequired]
+    public string Summary { get; set; } = string.Empty;
+
+    /// <summary>
+    /// Gets or sets the proof's path.
+    /// </summary>
+    /// <value>Each hash of the path, in lower-case hexadecimal, in order.</value>
+    [Parameter, EditorRequired]
+    public IReadOnlyList<string> Path { get; set; } = [];
+}

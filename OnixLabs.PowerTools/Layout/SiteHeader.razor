@@ -1,0 +1,57 @@
+@inject IJSRuntime JavaScript
+
+@* The main site's header, with Tools added to its navigation. Every other link goes back to www.onixlabs.io. *@
+<header class="site-header">
+    <div class="header-inner">
+        <a class="brand" href="@SiteLinks.MainSite">
+            <img class="brand-logo brand-logo-light" src="images/logo-full-light.webp" alt="ONIXLabs home" width="153" height="29" />
+            <img class="brand-logo brand-logo-dark" src="images/logo-full-dark.webp" alt="ONIXLabs home" width="153" height="29" />
+        </a>
+
+        <nav class="primary-nav" aria-label="Main">
+            <ul role="list">
+                @foreach (SiteLink link in SiteLinks.Navigation)
+                {
+                    <li><a class="nav-link" href="@link.Url" aria-current="@(link.IsTools ? "page" : null)">@link.Label</a></li>
+                }
+            </ul>
+        </nav>
+
+        <div class="header-actions">
+            <ThemeToggle />
+            <button class="header-icon menu-button" type="button" popovertarget="mobile-menu" aria-label="Toggle navigation">
+                <Icon Name="list" />
+            </button>
+        </div>
+    </div>
+
+    <div id="mobile-menu" class="mobile-menu" popover>
+        <nav aria-label="Mobile">
+            <ul role="list">
+                @foreach (SiteLink link in SiteLinks.Navigation)
+                {
+                    <li><a href="@link.Url" aria-current="@(link.IsTools ? "page" : null)" @onclick="this.CloseMenuAsync">@link.Label</a></li>
+                }
+            </ul>
+        </nav>
+    </div>
+</header>
+
+@code {
+
+    /// <summary>
+    /// Closes the mobile menu, which stays open after following a link that the app handles itself.
+    /// </summary>
+    /// <returns>Returns a task that completes once the menu has closed.</returns>
+    private async Task CloseMenuAsync()
+    {
+        try
+        {
+            await this.JavaScript.InvokeVoidAsync("onixlabs.closePopover", "mobile-menu");
+        }
+        catch (JSException)
+        {
+            // Why: site.js failed to load; the menu stays open, and its own button still closes it.
+        }
+    }
+}

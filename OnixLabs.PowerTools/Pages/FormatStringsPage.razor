@@ -1,0 +1,84 @@
+@page "/Format-Strings"
+@layout WorkbenchLayout
+@using OnixLabs.PowerTools.Tools.Formats
+
+<ToolPage Tool="ToolCatalogue.FormatStrings">
+    <Card Title="@ToolCatalogue.FormatStrings.Name" Level="1" Icon="@ToolCatalogue.FormatStrings.Icon">
+        <div class="field-row">
+            <div class="floating-label">
+                <input id="format-number" class="input floating-label-input mono" type="text" inputmode="decimal" autocomplete="off"
+                       aria-invalid="@(this.isNumberValid ? null : "true")" @bind="this.NumberText" @bind:event="oninput" @bind:after="this.ReadNumber" />
+                <label class="floating-label-text" for="format-number">Number</label>
+            </div>
+            <div class="floating-label">
+                <input id="format-moment" class="input floating-label-input" type="datetime-local" step="1" @bind="this.Moment" />
+                <label class="floating-label-text" for="format-moment">Date and time (your time zone)</label>
+            </div>
+        </div>
+        <p class="@(this.isNumberValid ? "field-hint" : "field-error")">
+            @(this.isNumberValid
+                ? "Every result is .NET itself formatting your values, in the invariant culture; the site doesn't include other cultures' data."
+                : "Enter a number, such as 1234.5678.")
+        </p>
+    </Card>
+
+    <FormatTable Title="Standard numeric formats" Examples="FormatStrings.StandardNumeric" Apply="this.FormatNumber" CustomId="format-numeric-custom"
+                 CustomLabel="Try a numeric format, such as N4 or 0.00" />
+    <FormatTable Title="Custom numeric formats" Examples="FormatStrings.CustomNumeric" Apply="this.FormatNumber" />
+    <FormatTable Title="Standard date and time formats" Examples="FormatStrings.StandardDateTime" Apply="this.FormatMoment" CustomId="format-date-custom"
+                 CustomLabel="Try a date and time format, such as ddd d MMM" />
+    <FormatTable Title="Custom date and time formats" Examples="FormatStrings.CustomDateTime" Apply="this.FormatMoment" />
+</ToolPage>
+
+@code {
+    /// <summary>
+    /// The number to format.
+    /// </summary>
+    private decimal number = 1234.5678m;
+
+    /// <summary>
+    /// A value indicating whether the number as typed is a number.
+    /// </summary>
+    private bool isNumberValid = true;
+
+    /// <summary>
+    /// Gets or sets the number as typed.
+    /// </summary>
+    /// <value>The number, starting at 1234.5678.</value>
+    private string NumberText { get; set; } = "1234.5678";
+
+    /// <summary>
+    /// Gets or sets the date and time to format, in the visitor's time zone.
+    /// </summary>
+    /// <value>The moment, starting now, to the second.</value>
+    private DateTime Moment { get; set; } = DateTime.Now.AddTicks(-(DateTime.Now.Ticks % TimeSpan.TicksPerSecond));
+
+    /// <summary>
+    /// Reads the number as typed.
+    /// </summary>
+    private void ReadNumber()
+    {
+        this.isNumberValid = decimal.TryParse(this.NumberText.Trim(), NumberStyles.Float | NumberStyles.AllowThousands, CultureInfo.InvariantCulture, out decimal value);
+
+        if (this.isNumberValid)
+            this.number = value;
+    }
+
+    /// <summary>
+    /// Applies a numeric format to the number.
+    /// </summary>
+    /// <param name="format">The format string.</param>
+    /// <returns>Returns the formatted number.</returns>
+    private string FormatNumber(string format) => FormatStrings.FormatNumber(this.number, format);
+
+    /// <summary>
+    /// Applies a date and time format to the moment, with its offset from UTC in the visitor's time zone.
+    /// </summary>
+    /// <param name="format">The format string.</param>
+    /// <returns>Returns the formatted moment.</returns>
+    private string FormatMoment(string format)
+    {
+        DateTime local = DateTime.SpecifyKind(this.Moment, DateTimeKind.Unspecified);
+        return FormatStrings.FormatDateTime(new DateTimeOffset(local, TimeZoneInfo.Local.GetUtcOffset(local)), format);
+    }
+}

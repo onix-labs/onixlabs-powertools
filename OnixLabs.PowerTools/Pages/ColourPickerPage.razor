@@ -1,0 +1,35 @@
+@page "/Colour-Picker"
+@layout WorkbenchLayout
+@using OnixLabs.PowerTools.Tools.Colours
+
+<ToolPage Tool="ToolCatalogue.ColourPicker">
+    <Card Title="@ToolCatalogue.ColourPicker.Name" Level="1" Icon="@ToolCatalogue.ColourPicker.Icon">
+        <ChildContent>
+            <label class="colour-swatch @(this.colour.IsLight ? "is-light" : null)" for="colour-input" style="background-color: @this.colour.Hex">
+                <input id="colour-input" class="colour-input" type="color" value="@this.colour.Hex.ToLowerInvariant()"
+                       @oninput="(ChangeEventArgs change) => this.SetHex(change.Value as string)" />
+                <span>Colour (@this.colour.Hex)</span>
+            </label>
+
+            <div class="field-row colour-row">
+                <Stepper T="int" Id="colour-hue" Label="Hue" Value="this.hsl.Hue" ValueChanged="value => this.SetHsl(this.hsl with { Hue = int.Clamp(value, 0, 359) })" />
+                <Stepper T="int" Id="colour-saturation" Label="Saturation" Value="this.hsl.Saturation"
+                         ValueChanged="value => this.SetHsl(this.hsl with { Saturation = int.Clamp(value, 0, 100) })" />
+                <Stepper T="int" Id="colour-lightness" Label="Lightness" Value="this.hsl.Lightness"
+                         ValueChanged="value => this.SetHsl(this.hsl with { Lightness = int.Clamp(value, 0, 100) })" />
+            </div>
+
+            <div class="field-row colour-row">
+                <Stepper T="int" Id="colour-red" Label="Red" Value="this.colour.Red" ValueChanged="value => this.SetRgb(this.colour with { Red = int.Clamp(value, 0, 255) })" />
+                <Stepper T="int" Id="colour-green" Label="Green" Value="this.colour.Green"
+                         ValueChanged="value => this.SetRgb(this.colour with { Green = int.Clamp(value, 0, 255) })" />
+                <Stepper T="int" Id="colour-blue" Label="Blue" Value="this.colour.Blue" ValueChanged="value => this.SetRgb(this.colour with { Blue = int.Clamp(value, 0, 255) })" />
+            </div>
+        </ChildContent>
+        <Footer>
+            <OutputField Id="css-hex" Label="CSS (HEX)" Value="@this.colour.Hex" CopyLabel="Copy hex" IsLarge="true" />
+            <OutputField Id="css-rgb" Label="CSS (RGB)" Value="@this.colour.Rgb" CopyLabel="Copy RGB" IsLarge="true" />
+            <OutputField Id="css-hsl" Label="CSS (HSL)" Value="@this.hsl.Css" CopyLabel="Copy HSL" IsLarge="true" />
+        </Footer>
+    </Card>
+</ToolPage>

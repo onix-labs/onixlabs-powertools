@@ -1,0 +1,75 @@
+@using OnixLabs.PowerTools.Tools.Formats
+
+@* A set of format strings applied to a value, with a field to try another. *@
+<Card Title="@Title" IsFlush="true">
+    <ChildContent>
+        @if (CustomId is not null)
+        {
+            <div class="format-try">
+                <div class="floating-label">
+                    <input id="@CustomId" class="input floating-label-input mono" type="text" autocomplete="off" spellcheck="false" @bind="this.custom" @bind:event="oninput" />
+                    <label class="floating-label-text" for="@CustomId">@CustomLabel</label>
+                </div>
+                @if (this.custom.Length > 0)
+                {
+                    <OutputField Value="@Apply(this.custom)" CopyLabel="Copy the result" IsLarge="true" />
+                }
+            </div>
+        }
+        <table class="data-table">
+            <thead><tr><th scope="col">Format</th><th scope="col">Result</th><th scope="col">What it does</th></tr></thead>
+            <tbody>
+                @foreach (FormatExample example in Examples)
+                {
+                    <tr>
+                        <td class="is-key">@example.Format</td>
+                        <td class="is-mono format-result">@Apply(example.Format)</td>
+                        <td><strong class="format-name">@example.Name.</strong> @example.Description</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </ChildContent>
+</Card>
+
+@code {
+    /// <summary>
+    /// The format string being tried.
+    /// </summary>
+    private string custom = string.Empty;
+
+    /// <summary>
+    /// Gets or sets the card's title.
+    /// </summary>
+    /// <value>A short title, such as <c>Standard numeric formats</c>.</value>
+    [Parameter, EditorRequired]
+    public string Title { get; set; } = string.Empty;
+
+    /// <summary>
+    /// Gets or sets the format strings to show.
+    /// </summary>
+    /// <value>The format strings, with what they do.</value>
+    [Parameter, EditorRequired]
+    public IReadOnlyList<FormatExample> Examples { get; set; } = [];
+
+    /// <summary>
+    /// Gets or sets the application of a format string to the value.
+    /// </summary>
+    /// <value>A delegate that takes a format string and returns the value formatted with it.</value>
+    [Parameter, EditorRequired]
+    public Func<string, string> Apply { get; set; } = format => format;
+
+    /// <summary>
+    /// Gets or sets the identifier of the field for trying another format string.
+    /// </summary>
+    /// <value>A unique element identifier, or <see langword="null"/> for no field.</value>
+    [Parameter]
+    public string? CustomId { get; set; }
+
+    /// <summary>
+    /// Gets or sets the label of the field for trying another format string.
+    /// </summary>
+    /// <value>A short instruction, with an example.</value>
+    [Parameter]
+    public string CustomLabel { get; set; } = string.Empty;
+}

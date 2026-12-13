@@ -1,0 +1,82 @@
+@page "/Hmac-Generator"
+@layout WorkbenchLayout
+@using OnixLabs.PowerTools.Tools.Hmac
+
+<ToolPage Tool="ToolCatalogue.HmacGenerator">
+    <Card Title="@ToolCatalogue.HmacGenerator.Name" Level="1" Icon="@ToolCatalogue.HmacGenerator.Icon">
+        <Actions>
+            <div class="toggle-group" role="group" aria-label="What to authenticate">
+                <button type="button" class="button button-small @(this.isFileMode ? null : "button-primary")" aria-pressed="@(this.isFileMode ? "false" : "true")"
+                        @onclick="() => this.SelectModeAsync(false)">Text</button>
+                <button type="button" class="button button-small @(this.isFileMode ? "button-primary" : null)" aria-pressed="@(this.isFileMode ? "true" : "false")"
+                        @onclick="() => this.SelectModeAsync(true)">File</button>
+            </div>
+        </Actions>
+        <ChildContent>
+            @if (this.isFileMode)
+            {
+                <FileDrop Id="hmac-file" File="this.file" OnFileChosen="this.OnFileChosenAsync" />
+                @if (this.isWorking)
+                {
+                    <div class="work-progress" role="progressbar" aria-label="Reading the file" aria-valuemin="0" aria-valuemax="100" aria-valuenow="@((int)this.Progress)">
+                        <span style="width: @(this.Progress.ToString("0.#", CultureInfo.InvariantCulture))%"></span>
+                    </div>
+                }
+                <p class="field-hint">The file is read in your browser, a piece at a time; it's never uploaded anywhere.</p>
+            }
+            else
+            {
+                <div class="floating-label">
+                    <textarea id="hmac-message" class="input floating-label-input mono" rows="7" spellcheck="false" aria-describedby="hmac-message-help"
+                              @bind="this.Message" @bind:event="oninput" @bind:after="this.CalculateAsync"></textarea>
+                    <label class="floating-label-text" for="hmac-message">Message</label>
+                </div>
+                <p class="field-hint" id="hmac-message-help">Authenticated as UTF-8, exactly as typed, including any spaces and line breaks.</p>
+            }
+
+            <div class="field-row">
+                <div class="floating-label">
+                    <input id="hmac-key" class="input floating-label-input mono" type="text" autocomplete="off" spellcheck="false" aria-describedby="hmac-key-help"
+                           aria-invalid="@(this.isKeyValid ? null : "true")" @bind="this.KeyText" @bind:event="oninput" @bind:after="this.CalculateAsync" />
+                    <label class="floating-label-text" for="hmac-key">Secret key</label>
+                </div>
+                <div class="floating-label">
+                    <select id="hmac-key-format" class="input floating-label-input" @bind="this.KeyFormatId" @bind:after="this.CalculateAsync">
+                        @foreach ((string id, string name) in KeyFormat.All)
+                        {
+                            <option value="@id">@name</option>
+                        }
+                    </select>
+                    <label class="floating-label-text" for="hmac-key-format">Key format</label>
+                </div>
+            </div>
+            @if (this.isKeyValid)
+            {
+                <p class="field-hint" id="hmac-key-help">@this.keyLength.ToString(CultureInfo.InvariantCulture)-byte key. Keys longer than the hash's block are hashed first, as RFC 2104 says.</p>
+            }
+            else
+            {
+                <p class="field-error" id="hmac-key-help"><Icon Name="warning-circle" /> This key isn't valid @(this.KeyFormatId is "hex" ? "hexadecimal" : "Base64").</p>
+            }
+
+            <div class="floating-label">
+                <select id="hmac-algorithm" class="input floating-label-input" @bind="this.AlgorithmId" @bind:after="this.CalculateAsync">
+                    @foreach (IGrouping<string, HmacAlgorithmOption> family in HmacGenerator.Algorithms.GroupBy(algorithm => algorithm.Family))
+                    {
+                        <optgroup label="@family.Key">
+                            @foreach (HmacAlgorithmOption algorithm in family)
+                            {
+                                <option value="@algorithm.Id">@algorithm.Name</option>
+                            }
+                        </optgroup>
+                    }
+                </select>
+                <label class="floating-label-text" for="hmac-algorithm">Algorithm</label>
+            </div>
+        </ChildContent>
+        <Footer>
+            <OutputField Id="hmac-hex" Label="HMAC (hexadecimal)" Value="@this.hex" CopyLabel="Copy HMAC in hexadecimal" IsLarge="true" />
+            <OutputField Id="hmac-base64" Label="HMAC (Base64)" Value="@this.base64" CopyLabel="Copy HMAC in Base64" IsLarge="true" />
+        </Footer>
+    </Card>
+</ToolPage>

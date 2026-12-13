@@ -1,0 +1,30 @@
+.header-icon {
+    display: grid;
+    place-items: center;
+    width: 2.25rem;
+    height: 2.25rem;
+    border: 0;
+    border-radius: 50%;
+    corner-shape: round;
+    background: transparent;
+    color: var(--header-text);
+    font-size: 0.875rem;
+    opacity: 0.8;
+    transition: opacity var(--duration), background-color var(--duration);
+}
+
+.header-icon:hover {
+    opacity: 1;
+    background: color-mix(in srgb, var(--header-text) 8%, transparent);
+}
+
+.theme-toggle ::deep .icon {
+    grid-area: 1 / 1;
+    transition: opacity 300ms, transform 500ms var(--ease-out);
+}
+
+.theme-toggle[aria-checked='true'] ::deep .theme-icon-sun,
+.theme-toggle[aria-checked='false'] ::deep .theme-icon-moon {
+    opacity: 0;
+    transform: rotate(-90deg) scale(0.5);
+}

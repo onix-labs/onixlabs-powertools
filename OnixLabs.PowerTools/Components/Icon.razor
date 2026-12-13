@@ -1,0 +1,19 @@
+@* A Phosphor icon (duotone weight, MIT licence) from the site's icon sprite. Icons are decorative: whatever contains one carries the
+   accessible name. *@
+<svg class="icon @Class" aria-hidden="true" focusable="false" fill="currentColor"><use href="images/icons.svg#@Name"></use></svg>
+
+@code {
+    /// <summary>
+    /// Gets or sets the name of the icon.
+    /// </summary>
+    /// <value>The Phosphor name of an icon in <c>wwwroot/images/icons.svg</c>, such as <c>copy</c>.</value>
+    [Parameter, EditorRequired]
+    public string Name { get; set; } = string.Empty;
+
+    /// <summary>
+    /// Gets or sets extra classes for the icon.
+    /// </summary>
+    /// <value>Space-separated class names, or an empty string.</value>
+    [Parameter]
+    public string Class { get; set; } = string.Empty;
+}

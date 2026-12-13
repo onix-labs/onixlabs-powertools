@@ -1,0 +1,14 @@
+@inherits LayoutComponentBase
+
+@* The workbench: within the site's content width, the menu of tools on the left and the open tool on the right. *@
+<a class="skip-link" href="#main-content">Skip to the tool</a>
+<SiteHeader />
+<div class="section workbench-section">
+    <div class="container-wide workbench">
+        <WorkbenchMenu />
+        <main id="main-content" class="workbench-main" tabindex="-1">
+            @Body
+        </main>
+    </div>
+</div>
+<SiteFooter />

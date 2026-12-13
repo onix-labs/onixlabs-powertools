@@ -1,0 +1,47 @@
+@using OnixLabs.PowerTools.Tools.Unicode
+
+@* A table of described code points, each row selectable to show that character's escapes. *@
+<table class="data-table character-table">
+    <thead>
+        <tr><th scope="col">Glyph</th><th scope="col">Code point</th><th scope="col">Name</th><th scope="col">Category</th><th scope="col">UTF-8</th></tr>
+    </thead>
+    <tbody>
+        @foreach (UnicodeCharacter character in Characters)
+        {
+            <tr class="@(character == Selected ? "is-selected" : null)">
+                <td class="character-glyph">@character.Glyph</td>
+                <td class="is-key">
+                    <button type="button" class="character-select" aria-pressed="@(character == Selected ? "true" : "false")" @onclick="() => OnSelected.InvokeAsync(character)">
+                        @character.Notation<span class="visually-hidden">, show its escapes</span>
+                    </button>
+                </td>
+                <td class="character-name">@character.Name</td>
+                <td class="muted" title="@character.CategoryName">@character.Category</td>
+                <td class="is-mono">@character.Utf8</td>
+            </tr>
+        }
+    </tbody>
+</table>
+
+@code {
+    /// <summary>
+    /// Gets or sets the code points to list.
+    /// </summary>
+    /// <value>The code points, described.</value>
+    [Parameter, EditorRequired]
+    public IReadOnlyList<UnicodeCharacter> Characters { get; set; } = [];
+
+    /// <summary>
+    /// Gets or sets the character whose escapes are shown.
+    /// </summary>
+    /// <value>The selected character, or <see langword="null"/>.</value>
+    [Parameter]
+    public UnicodeCharacter? Selected { get; set; }
+
+    /// <summary>
+    /// Gets or sets the callback that receives a character chosen from the table.
+    /// </summary>
+    /// <value>The callback.</value>
+    [Parameter]
+    public EventCallback<UnicodeCharacter> OnSelected { get; set; }
+}

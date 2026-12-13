@@ -1,0 +1,138 @@
+/* No panel of its own: category labels, each over its tools, set straight on the page. */
+@media (min-width: 64rem) {
+    .bench-menu {
+        position: sticky;
+        top: calc(var(--header-height) + 1.5rem);
+    }
+
+    .bench-menu-toggle {
+        display: none;
+    }
+}
+
+.bench-menu-list {
+    display: grid;
+    gap: 0.25rem;
+}
+
+/* Narrow screens: one button naming the open tool, which unfolds the list beneath it. */
+.bench-menu-toggle {
+    justify-content: space-between;
+    width: 100%;
+}
+
+.bench-menu-toggle ::deep .bench-menu-caret {
+    transition: transform var(--transition);
+}
+
+.is-open .bench-menu-toggle ::deep .bench-menu-caret {
+    transform: rotate(180deg);
+}
+
+@media (max-width: 63.99rem) {
+    .bench-menu:not(.is-open) .bench-menu-list {
+        display: none;
+    }
+
+    .bench-menu-list {
+        padding-top: 1.25rem;
+    }
+}
+
+/* Each category is a section that opens and shuts, as the main site's Accordion does, with a chevron for its state. */
+.bench-category {
+    interpolate-size: allow-keywords;
+}
+
+.bench-category-name {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    padding: 0.6rem 0.75rem;
+    border-radius: var(--radius-sm);
+    list-style: none;
+    cursor: pointer;
+}
+
+.bench-category-name::-webkit-details-marker {
+    display: none;
+}
+
+.bench-category-name::marker {
+    content: '';
+}
+
+.bench-category-name:hover {
+    background: color-mix(in srgb, var(--heading) 6%, transparent);
+}
+
+.bench-category-name:hover .label {
+    color: var(--heading);
+}
+
+/* A chevron that turns to point up when its section is open. */
+.bench-category-name ::deep .bench-category-chevron {
+    flex: none;
+    font-size: 0.8rem;
+    color: var(--text-muted);
+    transition: transform var(--transition);
+}
+
+.bench-category[open] .bench-category-name ::deep .bench-category-chevron {
+    transform: rotate(180deg);
+}
+
+/* The section eases open and shut where the browser can animate to and from its natural height. */
+.bench-category::details-content {
+    block-size: 0;
+    overflow: hidden;
+    transition: block-size var(--transition), content-visibility var(--transition) allow-discrete;
+}
+
+.bench-category[open]::details-content {
+    block-size: auto;
+}
+
+.bench-category ul {
+    display: grid;
+    gap: 0.25rem;
+    padding: 0.25rem 0 0.75rem;
+}
+
+/* Each tool is a button: bare until hovered, and raised, as a surface button is, when it's the open one. */
+.bench-link {
+    display: flex;
+    align-items: center;
+    gap: 0.7rem;
+    min-height: 2.75rem;
+    padding: 0.5rem 0.75rem;
+    border-radius: var(--radius);
+    color: var(--text);
+    font-size: var(--text-sm);
+    font-weight: var(--weight-medium);
+    text-decoration: none;
+    transition: background-color var(--duration), color var(--duration);
+}
+
+.bench-link ::deep .icon {
+    font-size: 1.1rem;
+    color: var(--text-muted);
+}
+
+.bench-link:hover {
+    background: color-mix(in srgb, var(--heading) 6%, transparent);
+    color: var(--heading);
+}
+
+.bench-link[aria-current='page'] {
+    --edge-top: var(--edge-light);
+    --edge-bottom: var(--edge-button);
+    background: var(--surface);
+    box-shadow: var(--edge-shadow), var(--shadow-sm);
+    color: var(--heading);
+}
+
+.bench-link[aria-current='page'] ::deep .icon {
+    color: var(--heading);
+}

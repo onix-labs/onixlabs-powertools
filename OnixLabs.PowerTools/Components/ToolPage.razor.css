@@ -1,0 +1,9 @@
+.tool {
+    display: grid;
+    gap: var(--tile-gap);
+}
+
+.tool-credit {
+    margin-top: 0.5rem;
+    font-size: var(--text-xs);
+}

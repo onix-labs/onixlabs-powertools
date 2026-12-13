@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en-GB" data-theme="dark">
+    <head>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <!-- Runs before first paint so the page never flashes the wrong theme; the same rule and storage key as the main site. -->
+        <script>
+            (function () {
+                var stored = null;
+                try { stored = sessionStorage.getItem('theme-preference'); } catch (error) { stored = null; }
+                var isDark = stored === 'dark' || (stored !== 'light' && window.matchMedia('(prefers-color-scheme: dark)').matches);
+                document.documentElement.setAttribute('data-theme', isDark ? 'dark' : 'light');
+            })();
+        </script>
+        <meta name="color-scheme" content="light dark" />
+        <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
+        <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)" />
+        <meta name="description" content="Free developer tools from ONIXLabs: an exact-precision calculator, a base converter, a secure token generator and a ratio calculator, running entirely in your browser." />
+        <title>Developer Tools | ONIXLabs</title>
+        <base href="/" />
+
+        <link rel="icon" sizes="48x48" type="image/png" href="images/logo-orb-48.png" />
+        <link rel="icon" sizes="96x96" type="image/png" href="images/logo-orb-96.png" />
+        <link rel="icon" sizes="any" type="image/svg+xml" href="images/logo-orb.svg" />
+        <link rel="apple-touch-icon" href="images/logo-orb-180.png" />
+
+        <link rel="preload" href="fonts/poppins-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin />
+        <link rel="preload" href="fonts/poppins-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin />
+
+        <link rel="stylesheet" href="css/fonts.css" />
+        <link rel="stylesheet" href="css/tokens.css" />
+        <link rel="stylesheet" href="css/base.css" />
+        <link rel="stylesheet" href="css/effects.css" />
+        <link rel="stylesheet" href="css/app.css" />
+        <link rel="stylesheet" href="OnixLabs.PowerTools.styles.css" />
+    </head>
+    <body>
+        <div id="app">
+            <!-- Shown while the .NET runtime downloads; the app replaces it once it starts. -->
+            <div class="app-loading" role="status">
+                <img class="app-loading-orb" src="images/logo-orb.svg" alt="" width="72" height="72" />
+                <p class="app-loading-text">Loading the tools<span class="visually-hidden">, please wait</span>…</p>
+                <div class="app-loading-bar" aria-hidden="true"><span></span></div>
+            </div>
+        </div>
+
+        <div id="blazor-error-ui" class="app-error" role="alert">
+            Something went wrong. <a href="" class="reload">Reload the page</a> to start again.
+        </div>
+
+        <script src="js/site.js"></script>
+        <script src="_framework/blazor.webassembly.js"></script>
+    </body>
+</html>

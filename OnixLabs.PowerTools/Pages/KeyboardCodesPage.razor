@@ -1,0 +1,180 @@
+@page "/Keyboard-Codes"
+@layout WorkbenchLayout
+@using OnixLabs.PowerTools.Tools.Keyboard
+@inject IJSRuntime JavaScript
+
+<ToolPage Tool="ToolCatalogue.KeyboardCodes">
+    <Card Title="@ToolCatalogue.KeyboardCodes.Name" Level="1" Icon="@ToolCatalogue.KeyboardCodes.Icon">
+        <div class="key-capture" tabindex="0" role="application" aria-label="Key capture area: press any key to see its event values"
+             aria-describedby="key-capture-help" @ref="this.captureArea" @onkeydown="this.Capture">
+            @if (this.Last is null)
+            {
+                <span class="key-capture-prompt">Select here, then press any key</span>
+            }
+            else
+            {
+                <span class="key-capture-key">@KeyLabel(this.Last.Key)</span>
+                <span class="key-capture-code">@this.Last.Code</span>
+            }
+        </div>
+        <p class="field-hint" id="key-capture-help">Keys pressed here don't do their usual thing, so you can inspect shortcuts too. Tab still moves on.</p>
+        @if (this.Last is not null)
+        {
+            <div class="key-values">
+                <OutputField Id="key-key" Label="event.key" Value="@this.Last.Key" CopyLabel="Copy event.key" />
+                <OutputField Id="key-code" Label="event.code" Value="@this.Last.Code" CopyLabel="Copy event.code" />
+                <OutputField Id="key-location" Label="event.location" Value="@DescribeLocation(this.Last.Location)" CopyLabel="Copy event.location" />
+                <OutputField Id="key-modifiers" Label="Modifiers held" Value="@DescribeModifiers(this.Last)" CopyLabel="Copy modifiers" />
+            </div>
+        }
+    </Card>
+
+    @if (this.history.Count > 1)
+    {
+        <Card Title="Recent presses" IsFlush="true">
+            <table class="data-table">
+                <thead><tr><th scope="col">key</th><th scope="col">code</th><th scope="col">location</th><th scope="col">Modifiers</th><th scope="col">Repeat</th></tr></thead>
+                <tbody>
+                    @foreach (KeyboardEventArgs press in this.history)
+                    {
+                        <tr>
+                            <td class="is-key">@KeyLabel(press.Key)</td>
+                            <td class="is-mono">@press.Code</td>
+                            <td>@DescribeLocation(press.Location)</td>
+                            <td>@DescribeModifiers(press)</td>
+                            <td>@(press.Repeat ? "Yes" : "No")</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </Card>
+    }
+
+    <Card Title="Reference" IsFlush="true">
+        <Actions>
+            <FilterField Id="key-filter" Label="Filter, such as arrow, F5 or numpad" @bind-Value="this.filter" />
+        </Actions>
+        <ChildContent>
+            <table class="data-table">
+                <thead><tr><th scope="col">code</th><th scope="col">key on a US layout</th><th scope="col">The key</th></tr></thead>
+                <tbody>
+                    @foreach (KeyCode entry in KeyCodes.All.Where(key => DataFilter.Matches(this.filter, key.Code, key.Key, key.Description)))
+                    {
+                        <tr>
+                            <td class="is-key">@entry.Code</td>
+                            <td class="is-mono">@KeyLabel(entry.Key)</td>
+                            <td>@entry.Description</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </ChildContent>
+    </Card>
+</ToolPage>
+
+@code {
+    /// <summary>
+    /// The most recent presses listed.
+    /// </summary>
+    private const int HistoryLength = 12;
+
+    /// <summary>
+    /// The presses so far, newest first.
+    /// </summary>
+    private readonly List<KeyboardEventArgs> history = [];
+
+    /// <summary>
+    /// The area keys are pressed in.
+    /// </summary>
+    private ElementReference captureArea;
+
+    /// <summary>
+    /// The filter of the reference table, as typed.
+    /// </summary>
+    private string filter = string.Empty;
+
+    /// <summary>
+    /// Gets the newest press.
+    /// </summary>
+    /// <value>The press, or <see langword="null"/> before the first.</value>
+    private KeyboardEventArgs? Last => this.history.Count > 0 ? this.history[0] : null;
+
+    /// <summary>
+    /// Writes a key value so it can be seen, naming the space bar, which would otherwise look empty.
+    /// </summary>
+    /// <param name="key">The key value.</param>
+    /// <returns>Returns the key value, or <c>" " (Space)</c> for the space bar.</returns>
+    private static string KeyLabel(string key) => key is " " ? "\" \" (Space)" : key;
+
+    /// <summary>
+    /// Describes where on the keyboard a key is, as <c>event.location</c> gives it.
+    /// </summary>
+    /// <param name="location">The location: 0 to 3.</param>
+    /// <returns>Returns the number with what it means, such as <c>1 (left)</c>.</returns>
+    private static string DescribeLocation(float location) => location switch
+    {
+        1 => "1 (left)",
+        2 => "2 (right)",
+        3 => "3 (numeric keypad)",
+        _ => "0 (standard)"
+    };
+
+    /// <summary>
+    /// Lists the modifier keys held during a press.
+    /// </summary>
+    /// <param name="press">The press.</param>
+    /// <returns>Returns the modifiers, such as <c>Ctrl + Shift</c>, or <c>None</c>.</returns>
+    private static string DescribeModifiers(KeyboardEventArgs press)
+    {
+        List<string> held = [];
+
+        if (press.CtrlKey)
+            held.Add("Ctrl");
+
+        if (press.AltKey)
+            held.Add("Alt");
+
+        if (press.ShiftKey)
+            held.Add("Shift");
+
+        if (press.MetaKey)
+            held.Add("Meta");
+
+        return held.Count is 0 ? "None" : string.Join(" + ", held);
+    }
+
+    /// <summary>
+    /// Stops the capture area's keys doing their usual thing, other than Tab.
+    /// </summary>
+    /// <param name="firstRender">A value indicating whether this is the page's first render.</param>
+    /// <returns>Returns a task that completes once the area captures keys.</returns>
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!firstRender)
+            return;
+
+        try
+        {
+            await this.JavaScript.InvokeVoidAsync("onixlabs.captureKeys", this.captureArea);
+        }
+        catch (JSException)
+        {
+            // Why: site.js failed to load; presses are still shown, but keys also do their usual thing.
+        }
+    }
+
+    /// <summary>
+    /// Records a press.
+    /// </summary>
+    /// <param name="press">The press.</param>
+    private void Capture(KeyboardEventArgs press)
+    {
+        if (press.Key is "Tab")
+            return;
+
+        this.history.Insert(0, press);
+
+        if (this.history.Count > HistoryLength)
+            this.history.RemoveAt(this.history.Count - 1);
+    }
+}

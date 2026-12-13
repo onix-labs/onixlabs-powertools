@@ -1,0 +1,75 @@
+@page "/Unicode-Lookup"
+@layout WorkbenchLayout
+@using OnixLabs.PowerTools.Tools.Unicode
+@inject HttpClient Http
+
+<ToolPage Tool="ToolCatalogue.UnicodeLookup">
+    <Card Title="@ToolCatalogue.UnicodeLookup.Name" Level="1" Icon="@ToolCatalogue.UnicodeLookup.Icon">
+        <div class="floating-label">
+            <input id="unicode-text" class="input floating-label-input unicode-entry" type="text" autocomplete="off" spellcheck="false"
+                   @bind="this.Text" @bind:event="oninput" @bind:after="this.Describe" />
+            <label class="floating-label-text" for="unicode-text">Text to look up, a character at a time</label>
+        </div>
+        @if (this.loadError is not null)
+        {
+            <p class="field-error"><Icon Name="warning-circle" /> @this.loadError</p>
+        }
+        else if (this.names is null)
+        {
+            <p class="field-hint">Loading the character names…</p>
+        }
+        else
+        {
+            <p class="field-hint">Names from Unicode @(this.names.Version ?? "data"). Up to @UnicodeLookup.MaximumCharacters characters are described; select one for its escapes.</p>
+        }
+    </Card>
+
+    @if (this.names is not null && this.characters.Count > 0)
+    {
+        <Card Title="Characters" IsFlush="true">
+            <CharacterTable Characters="this.characters" Selected="this.selected" OnSelected="this.Select" />
+        </Card>
+    }
+
+    @if (this.selected is not null)
+    {
+        <Card Title="@($"{this.selected.Notation} {this.selected.Name}")">
+            <Actions>
+                <span class="badge">@this.selected.CategoryName</span>
+            </Actions>
+            <ChildContent>
+                <div class="unicode-detail">
+                    <span class="unicode-big-glyph" aria-hidden="true">@this.selected.Glyph</span>
+                    <div class="unicode-escapes">
+                        <OutputField Id="unicode-csharp" Label="C# escape" Value="@this.selected.CSharpEscape" CopyLabel="Copy C# escape" />
+                        <OutputField Id="unicode-js" Label="JavaScript escape" Value="@this.selected.JavaScriptEscape" CopyLabel="Copy JavaScript escape" />
+                        <OutputField Id="unicode-html" Label="HTML reference" Value="@this.selected.HtmlReference" CopyLabel="Copy HTML reference" />
+                        <OutputField Id="unicode-url" Label="URL-encoded" Value="@this.selected.UrlEncoded" CopyLabel="Copy URL-encoded" />
+                        <OutputField Id="unicode-utf8" Label="UTF-8 bytes" Value="@this.selected.Utf8" CopyLabel="Copy UTF-8 bytes" />
+                        <OutputField Id="unicode-utf16" Label="UTF-16 code units" Value="@this.selected.Utf16" CopyLabel="Copy UTF-16 code units" />
+                    </div>
+                </div>
+            </ChildContent>
+        </Card>
+    }
+
+    @if (this.names is not null)
+    {
+        <Card Title="Browse" IsFlush="true">
+            <Actions>
+                <div class="input-group unicode-start">
+                    <button class="button button-small" type="button" aria-label="Previous 64 code points" @onclick="() => this.Page(-1)"><Icon Name="minus" /></button>
+                    <div class="floating-label">
+                        <input id="unicode-start" class="input floating-label-input mono" type="text" autocomplete="off" spellcheck="false" value="@this.StartText"
+                               aria-invalid="@(this.isStartValid ? null : "true")" @onchange="this.SetStart" />
+                        <label class="floating-label-text" for="unicode-start">From U+</label>
+                    </div>
+                    <button class="button button-small" type="button" aria-label="Next 64 code points" @onclick="() => this.Page(1)"><Icon Name="plus" /></button>
+                </div>
+            </Actions>
+            <ChildContent>
+                <CharacterTable Characters="this.browsed" Selected="this.selected" OnSelected="this.Select" />
+            </ChildContent>
+        </Card>
+    }
+</ToolPage>

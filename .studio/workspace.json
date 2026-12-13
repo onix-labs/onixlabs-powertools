@@ -1,0 +1,28 @@
+{
+  "version": 1,
+  "runConfigurations": [
+    {
+      "id": "powertools-site",
+      "name": "PowerTools site",
+      "providerKind": "dotnet",
+      "program": "dotnet",
+      "args": [
+        "watch",
+        "--project",
+        "OnixLabs.PowerTools"
+      ],
+      "mode": "run",
+      "default": true
+    },
+    {
+      "id": "powertools-tests",
+      "name": "Unit tests",
+      "providerKind": "dotnet",
+      "program": "dotnet",
+      "args": [
+        "test"
+      ],
+      "mode": "run"
+    }
+  ]
+}

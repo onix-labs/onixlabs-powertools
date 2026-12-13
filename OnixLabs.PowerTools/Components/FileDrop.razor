@@ -1,0 +1,73 @@
+@* A place to drop a file, or several, or press to choose them. The file input fills it invisibly, so the browser's own picking and dropping
+   both work. *@
+<label class="file-drop @(this.isDragging ? "is-dragging" : null) @(this.HasFiles ? "has-file" : null)" for="@Id">
+    <InputFile id="@Id" class="file-drop-input" multiple="@IsMultiple" OnChange="OnFileChosen" @ondragenter="() => this.isDragging = true"
+               @ondragleave="() => this.isDragging = false" @ondrop="() => this.isDragging = false" />
+    <span class="icon-chip"><Icon Name="file-arrow-up" /></span>
+    @if (!this.HasFiles)
+    {
+        <span class="file-drop-text"><strong>Drop @(IsMultiple ? "files" : "a file") here</strong> or press to choose @(IsMultiple ? "them" : "one")</span>
+    }
+    else if (IsMultiple)
+    {
+        <span class="file-drop-text">
+            <strong class="file-drop-name">@Files.Count.ToString("N0", CultureInfo.InvariantCulture) file@(Files.Count is 1 ? null : "s")</strong>
+            <span class="muted">@ByteSize.Describe(Files.Sum(chosen => chosen.Size)) in all · drop or press to choose others</span>
+        </span>
+    }
+    else
+    {
+        <span class="file-drop-text">
+            <strong class="file-drop-name">@File?.Name</strong>
+            <span class="muted">@ByteSize.Describe(File?.Size ?? 0) · drop or press to choose another</span>
+        </span>
+    }
+</label>
+
+@code {
+    /// <summary>
+    /// A value indicating whether a file is being dragged over the drop zone.
+    /// </summary>
+    private bool isDragging;
+
+    /// <summary>
+    /// Gets or sets the identifier of the file input, which the drop zone's label names.
+    /// </summary>
+    /// <value>A unique element identifier, such as <c>hash-file</c>.</value>
+    [Parameter, EditorRequired]
+    public string Id { get; set; } = string.Empty;
+
+    /// <summary>
+    /// Gets or sets the file chosen so far, when one file is taken.
+    /// </summary>
+    /// <value>The file, or <see langword="null"/> if none has been chosen.</value>
+    [Parameter]
+    public IBrowserFile? File { get; set; }
+
+    /// <summary>
+    /// Gets or sets the files chosen so far, when several are taken.
+    /// </summary>
+    /// <value>The files, or an empty list if none have been chosen.</value>
+    [Parameter]
+    public IReadOnlyList<IBrowserFile> Files { get; set; } = [];
+
+    /// <summary>
+    /// Gets or sets a value indicating whether several files can be chosen at once.
+    /// </summary>
+    /// <value><see langword="true"/> to take several files, summarised by <see cref="Files"/>; otherwise, <see langword="false"/>.</value>
+    [Parameter]
+    public bool IsMultiple { get; set; }
+
+    /// <summary>
+    /// Gets or sets the callback that receives newly chosen or dropped files.
+    /// </summary>
+    /// <value>The callback.</value>
+    [Parameter]
+    public EventCallback<InputFileChangeEventArgs> OnFileChosen { get; set; }
+
+    /// <summary>
+    /// Gets a value indicating whether anything has been chosen.
+    /// </summary>
+    /// <value><see langword="true"/> once a file has been chosen; otherwise, <see langword="false"/>.</value>
+    private bool HasFiles => IsMultiple ? Files.Count > 0 : File is not null;
+}

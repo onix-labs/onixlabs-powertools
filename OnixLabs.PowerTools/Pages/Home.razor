@@ -1,0 +1,61 @@
+@page "/"
+
+<PageTitle>Developer Tools | ONIXLabs</PageTitle>
+
+<section class="hero-bloom tools-hero" aria-labelledby="tools-title">
+    <div class="tools-hero-copy">
+        <h1 id="tools-title" class="display blur-in" tabindex="-1">
+            Developer tools.
+            <span class="gradient-text">Free forever.</span>
+        </h1>
+        <p class="lead rise rise-2">
+            Precise calculation, encoding, hashing, secure tokens and more, built on the same ONIXLabs .NET libraries we ship to production,
+            and running entirely in your browser.
+        </p>
+        <div class="button-pair rise rise-3">
+            <a class="button button-primary button-large" href="@ToolCatalogue.First.Path">Open the workbench</a>
+            <a class="button button-ghost button-large" href="#all-tools">
+                See the tools <Icon Name="arrow-right-bold" Class="button-trailing-icon" />
+            </a>
+        </div>
+    </div>
+</section>
+
+<section class="section tone-alt" aria-labelledby="all-tools">
+    <div class="container-wide">
+        <header class="section-header">
+            <p class="label">On the bench</p>
+            <h2 id="all-tools">Pick a tool. <span class="headline-muted">Nothing leaves your machine.</span></h2>
+        </header>
+
+        <ul class="grid grid-4 tool-tiles" role="list">
+            @foreach (ToolEntry tool in ToolCatalogue.All)
+            {
+                <li>
+                    <a class="tile tool-tile" href="@tool.Path">
+                        <span class="icon-chip"><Icon Name="@tool.Icon" /></span>
+                        <span class="label label-muted">@tool.Category</span>
+                        <h3>@tool.Name</h3>
+                        <p class="muted">@tool.Summary</p>
+                        <span class="link-cta">Open @InSentence(tool.Name) <Icon Name="caret-right" /></span>
+                    </a>
+                </li>
+            }
+        </ul>
+    </div>
+</section>
+
+<DotNetAdvert />
+
+@code {
+    /// <summary>
+    /// Writes a tool's name as it reads mid-sentence: the first letter lower-cased, unless the first word is an acronym such as ASCII.
+    /// </summary>
+    /// <param name="name">The tool's name, in sentence case.</param>
+    /// <returns>Returns the name for use after another word, such as <c>calculator</c> or <c>ASCII table</c>.</returns>
+    private static string InSentence(string name)
+    {
+        string firstWord = name.Split(' ')[0];
+        return firstWord.Length > 1 && firstWord.All(char.IsUpper) ? name : string.Concat(name[..1].ToLowerInvariant(), name[1..]);
+    }
+}

@@ -1,0 +1,51 @@
+.merkle-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: var(--text-sm);
+}
+
+.merkle-table th,
+.merkle-table td {
+    padding: 0.55rem 1.5rem;
+    text-align: start;
+    vertical-align: top;
+}
+
+.merkle-table thead th {
+    color: var(--heading);
+    font-weight: var(--weight-semibold);
+    box-shadow: inset 0 calc(-1 * var(--border-width)) 0 var(--border);
+}
+
+.merkle-table tbody tr + tr {
+    box-shadow: inset 0 var(--border-width) 0 color-mix(in srgb, var(--border) 60%, transparent);
+}
+
+/* The leaf the inclusion proof is for. */
+.merkle-table tbody tr.is-selected {
+    background: color-mix(in srgb, var(--heading) 7%, transparent);
+}
+
+.merkle-index {
+    width: 4rem;
+    color: var(--text-muted);
+    font-family: var(--font-mono);
+}
+
+.merkle-entry {
+    max-width: 16rem;
+    color: var(--heading);
+    overflow-wrap: anywhere;
+}
+
+.merkle-hash {
+    max-width: 0;
+    width: 60%;
+    font-family: var(--font-mono);
+    overflow-wrap: anywhere;
+}
+
+.merkle-more {
+    padding: 0.75rem 1.5rem 1rem;
+    font-size: var(--text-sm);
+}

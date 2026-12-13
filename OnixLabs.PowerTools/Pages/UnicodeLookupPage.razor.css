@@ -1,0 +1,57 @@
+.unicode-entry {
+    font-size: var(--text-xl);
+}
+
+/* The chosen character large, beside its escapes. */
+.unicode-detail {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.5rem;
+}
+
+@media (min-width: 48rem) {
+    .unicode-detail {
+        grid-template-columns: 9rem minmax(0, 1fr);
+        align-items: start;
+    }
+}
+
+.unicode-big-glyph {
+    --edge-top: var(--edge-dark);
+    --edge-bottom: var(--edge-light);
+    display: grid;
+    place-items: center;
+    aspect-ratio: 1;
+    max-width: 9rem;
+    border-radius: var(--radius-lg);
+    background: var(--surface-alt);
+    box-shadow: var(--edge-shadow);
+    color: var(--heading);
+    font-size: 4.5rem;
+    line-height: 1;
+}
+
+.unicode-escapes {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+    gap: 0.75rem;
+}
+
+.unicode-start {
+    width: 13rem;
+}
+
+.unicode-start .button {
+    width: 2.5rem;
+}
+
+.unicode-start > .button:first-child {
+    border: var(--border-width) solid var(--field-border);
+    border-inline-end: 0;
+    border-start-start-radius: var(--radius-sm);
+    border-end-start-radius: var(--radius-sm);
+}
+
+.unicode-start .floating-label .input {
+    border-radius: 0;
+}

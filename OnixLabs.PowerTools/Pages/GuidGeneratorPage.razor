@@ -1,0 +1,44 @@
+@page "/Guid-Generator"
+@layout WorkbenchLayout
+@using OnixLabs.PowerTools.Tools.Guids
+
+<ToolPage Tool="ToolCatalogue.GuidGenerator">
+    <Card Title="@ToolCatalogue.GuidGenerator.Name" Level="1" Icon="@ToolCatalogue.GuidGenerator.Icon">
+        <ChildContent>
+            <div class="field-row">
+                <div class="floating-label">
+                    <select id="guid-version" class="input floating-label-input" @bind="this.version" @bind:after="this.Generate">
+                        <option value="4">Version 4 (random)</option>
+                        <option value="7">Version 7 (time-ordered)</option>
+                    </select>
+                    <label class="floating-label-text" for="guid-version">Version</label>
+                </div>
+                <Stepper T="int" Id="guid-count" Label="Amount" @bind-Value="this.Count" />
+            </div>
+        </ChildContent>
+        <Footer>
+            <div class="card-footer-row">
+                <button class="button button-primary" type="button" @onclick="this.Generate">Create</button>
+            </div>
+        </Footer>
+    </Card>
+
+    <Card Title="@(this.guids.Count is 1 ? "Your GUID" : "Your GUIDs")">
+        <Actions>
+            <div class="toggle-group guid-format" role="group" aria-label="Format">
+                @foreach ((string name, Func<bool> isOn, Action toggle) in this.FormatToggles)
+                {
+                    <button type="button" class="button button-small @(isOn() ? "button-primary" : null)" aria-pressed="@(isOn() ? "true" : "false")"
+                            @onclick="toggle">@name</button>
+                }
+            </div>
+            <CopyButton Text="@string.Join(Environment.NewLine, this.guids.Select(this.format.Write))" Label="Copy all" />
+        </Actions>
+        <ChildContent>
+            @foreach (Guid guid in this.guids)
+            {
+                <OutputField Value="@this.format.Write(guid)" CopyLabel="Copy GUID" IsLarge="true" />
+            }
+        </ChildContent>
+    </Card>
+</ToolPage>

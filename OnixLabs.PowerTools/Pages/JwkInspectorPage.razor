@@ -1,0 +1,88 @@
+@page "/Jwk-Inspector"
+@layout WorkbenchLayout
+@using OnixLabs.PowerTools.Tools.Jwk
+
+<ToolPage Tool="ToolCatalogue.JwkInspector">
+    <Card Title="@ToolCatalogue.JwkInspector.Name" Level="1" Icon="@ToolCatalogue.JwkInspector.Icon">
+        <ChildContent>
+            <div class="floating-label">
+                <textarea id="jwk-input" class="input floating-label-input mono" rows="8" spellcheck="false" aria-describedby="jwk-help"
+                          aria-invalid="@(this.error is null ? null : "true")" @bind="this.Input" @bind:event="oninput" @bind:after="this.Inspect"></textarea>
+                <label class="floating-label-text" for="jwk-input">JSON Web Key, key set, or PEM public key</label>
+            </div>
+            @if (this.error is not null)
+            {
+                <p class="field-error" id="jwk-help"><Icon Name="warning-circle" /> @this.error</p>
+            }
+            else
+            {
+                <p class="field-hint" id="jwk-help">Public keys only. Ed25519 and X25519 (OKP), EC and RSA keys can be inspected; PEM can be Ed25519, X25519 or secp256k1.</p>
+            }
+            @if (this.inspection?.HadPrivateMembers is true)
+            {
+                <p class="jwk-warning" role="alert">
+                    <Icon Name="warning-circle" />
+                    <span>This key included its private part, which was removed before it was read. Never paste a private key into a website; if this one
+                        matters, treat it as exposed and replace it.</span>
+                </p>
+            }
+            @if (this.inspection?.Note is string note)
+            {
+                <p class="field-hint">@note</p>
+            }
+        </ChildContent>
+        <Footer>
+            <OutputField Id="jwk-thumbprint" Label="RFC 7638 thumbprint (SHA-256, base64url)" Value="@(this.inspection?.ThumbprintBase64Url ?? string.Empty)"
+                         CopyLabel="Copy thumbprint" IsLarge="true" />
+            <OutputField Id="jwk-thumbprint-hex" Label="Thumbprint (hexadecimal)" Value="@(this.inspection?.ThumbprintHex ?? string.Empty)" CopyLabel="Copy thumbprint in hexadecimal" />
+        </Footer>
+    </Card>
+
+    @if (this.inspection is not null)
+    {
+        <Card Title="Members" IsFlush="true">
+            <Actions>
+                <span class="badge">@this.inspection.Description</span>
+            </Actions>
+            <ChildContent>
+                <table class="jwk-table">
+                    <tbody>
+                        @foreach (JwkMember member in this.inspection.Members)
+                        {
+                            <tr>
+                                <th scope="row"><code>@member.Name</code></th>
+                                <td class="jwk-value">@member.Value</td>
+                                <td class="muted">@member.Meaning</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </ChildContent>
+        </Card>
+
+        <Card Title="Public key as JSON">
+            <Actions>
+                <CopyButton Text="@this.inspection.PublicJson" Label="Copy JSON" />
+            </Actions>
+            <ChildContent>
+                <pre class="jwk-block">@this.inspection.PublicJson</pre>
+            </ChildContent>
+        </Card>
+
+        <Card Title="Public key as PEM">
+            <Actions>
+                <CopyButton Text="@(this.inspection.Pem ?? string.Empty)" Label="Copy PEM" />
+            </Actions>
+            <ChildContent>
+                @if (this.inspection.Pem is string pem)
+                {
+                    <pre class="jwk-block">@pem</pre>
+                }
+                else
+                {
+                    <p class="muted">@this.inspection.PemNote</p>
+                }
+            </ChildContent>
+        </Card>
+    }
+</ToolPage>

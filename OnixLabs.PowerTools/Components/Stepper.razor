@@ -1,0 +1,97 @@
+@typeparam T where T : INumber<T>
+
+@* A number field with its label inside, and + and − buttons joined to it, as the old site's NumberInput was. The arrow keys step it too.
+   The page keeps the value in range, as its property's setter does. *@
+<div class="input-group stepper">
+    <div class="floating-label">
+        <input id="@Id" class="input floating-label-input number-input" type="text" inputmode="@(IsWhole ? "numeric" : "decimal")" autocomplete="off"
+               value="@this.Text" @oninput="this.OnInputAsync" @onkeydown="this.OnKeyDownAsync" />
+        <label class="floating-label-text" for="@Id">@Label</label>
+    </div>
+    <button class="button" type="button" aria-label="Increase @Label" @onclick="() => this.StepAsync(1)"><Icon Name="plus" /></button>
+    <button class="button" type="button" aria-label="Decrease @Label" @onclick="() => this.StepAsync(-1)"><Icon Name="minus" /></button>
+</div>
+
+@code {
+    /// <summary>
+    /// Gets or sets the identifier of the field, which the label names.
+    /// </summary>
+    /// <value>A unique element identifier, such as <c>token-length</c>.</value>
+    [Parameter, EditorRequired]
+    public string Id { get; set; } = string.Empty;
+
+    /// <summary>
+    /// Gets or sets the field's label.
+    /// </summary>
+    /// <value>A word or two, such as <c>Length</c>.</value>
+    [Parameter, EditorRequired]
+    public string Label { get; set; } = string.Empty;
+
+    /// <summary>
+    /// Gets or sets the field's value.
+    /// </summary>
+    /// <value>The number shown.</value>
+    [Parameter]
+    public T Value { get; set; } = T.Zero;
+
+    /// <summary>
+    /// Gets or sets the callback that receives the field's new value, as typed or stepped.
+    /// </summary>
+    /// <value>The callback, which <c>@bind-Value</c> sets.</value>
+    [Parameter]
+    public EventCallback<T> ValueChanged { get; set; }
+
+    /// <summary>
+    /// Gets or sets the callback that runs after the + or − button, or an arrow key, steps the value.
+    /// </summary>
+    /// <value>The callback, or an empty callback for none.</value>
+    [Parameter]
+    public EventCallback OnStepped { get; set; }
+
+    /// <summary>
+    /// Gets or sets a value indicating whether only whole numbers are expected, which picks the keyboard touch screens show.
+    /// </summary>
+    /// <value><see langword="true"/> for whole numbers; otherwise, <see langword="false"/>.</value>
+    [Parameter]
+    public bool IsWhole { get; set; } = true;
+
+    /// <summary>
+    /// Gets the value as the field shows it.
+    /// </summary>
+    /// <value>The value, written with the invariant culture.</value>
+    private string Text => this.Value.ToString(null, CultureInfo.InvariantCulture);
+
+    /// <summary>
+    /// Passes a typed value on; text that isn't a number yet, such as a lone minus sign, is ignored.
+    /// </summary>
+    /// <param name="change">The input event, carrying the field's text.</param>
+    /// <returns>Returns a task that completes once the value has been passed on.</returns>
+    private Task OnInputAsync(ChangeEventArgs change) =>
+        T.TryParse(change.Value as string, NumberStyles.Float, CultureInfo.InvariantCulture, out T? value)
+            ? this.ValueChanged.InvokeAsync(value)
+            : Task.CompletedTask;
+
+    /// <summary>
+    /// Steps the value when the up or down arrow key is pressed.
+    /// </summary>
+    /// <param name="key">The key event.</param>
+    /// <returns>Returns a task that completes once any step has been taken.</returns>
+    private Task OnKeyDownAsync(KeyboardEventArgs key) => key.Key switch
+    {
+        "ArrowUp" => this.StepAsync(1),
+        "ArrowDown" => this.StepAsync(-1),
+        _ => Task.CompletedTask
+    };
+
+    /// <summary>
+    /// Adds one to the value, or takes one away.
+    /// </summary>
+    /// <param name="direction">1 to add one; -1 to take one away.</param>
+    /// <returns>Returns a task that completes once the new value has been passed on and the step reported.</returns>
+    private async Task StepAsync(int direction)
+    {
+        T stepped = direction > 0 ? this.Value + T.One : this.Value - T.One;
+        await this.ValueChanged.InvokeAsync(stepped);
+        await this.OnStepped.InvokeAsync();
+    }
+}

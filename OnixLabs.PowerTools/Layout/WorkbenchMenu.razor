@@ -1,0 +1,83 @@
+@inject NavigationManager Navigation
+@implements IDisposable
+
+@* The workbench's menu: every tool, in a section per category, as the main site's Accordion: native <details> sharing one name, so the
+   browser keeps only one section open. The open tool's section starts open, or the first. On narrow screens the menu folds behind a button
+   naming the open tool. *@
+<nav class="bench-menu @(this.isOpen ? "is-open" : null)" aria-label="Tools">
+    <button class="button bench-menu-toggle" type="button" aria-expanded="@(this.isOpen ? "true" : "false")" aria-controls="bench-menu-list"
+            @onclick="() => this.isOpen = !this.isOpen">
+        <span class="bench-menu-current">@(this.Current?.Name ?? "All tools")</span>
+        <Icon Name="chevron-down" Class="bench-menu-caret" />
+    </button>
+
+    <div class="bench-menu-list" id="bench-menu-list">
+        @foreach (string category in ToolCatalogue.Categories)
+        {
+            <details class="bench-category" name="tool-categories" open="@(category == this.OpenCategory)">
+                <summary class="bench-category-name">
+                    <span class="label label-muted">@category</span>
+                    <Icon Name="chevron-down" Class="bench-category-chevron" />
+                </summary>
+                <ul role="list">
+                    @foreach (ToolEntry tool in ToolCatalogue.InCategory(category))
+                    {
+                        <li>
+                            <a class="bench-link" href="@tool.Path" aria-current="@(tool == this.Current ? "page" : null)">
+                                <Icon Name="@tool.Icon" />
+                                <span>@tool.Name</span>
+                            </a>
+                        </li>
+                    }
+                </ul>
+            </details>
+        }
+    </div>
+</nav>
+
+@code {
+    /// <summary>
+    /// A value indicating whether the menu is unfolded on a narrow screen; wide screens always show it.
+    /// </summary>
+    private bool isOpen;
+
+    /// <summary>
+    /// Gets the tool that's open.
+    /// </summary>
+    /// <value>The open tool, or <see langword="null"/> if the page isn't a tool.</value>
+    private ToolEntry? Current
+    {
+        get
+        {
+            string path = this.Navigation.ToBaseRelativePath(this.Navigation.Uri).Split('?', '#')[0];
+            return ToolCatalogue.All.FirstOrDefault(tool => string.Equals(tool.Path, path, StringComparison.OrdinalIgnoreCase));
+        }
+    }
+
+    /// <summary>
+    /// Gets the category whose section starts open.
+    /// </summary>
+    /// <value>The open tool's category, or the first category if the page isn't a tool.</value>
+    private string OpenCategory => this.Current?.Category ?? ToolCatalogue.Categories[0];
+
+    /// <summary>
+    /// Stops listening for navigation.
+    /// </summary>
+    public void Dispose() => this.Navigation.LocationChanged -= this.OnLocationChanged;
+
+    /// <summary>
+    /// Starts listening for navigation, so the menu marks the open tool and folds away once one is chosen.
+    /// </summary>
+    protected override void OnInitialized() => this.Navigation.LocationChanged += this.OnLocationChanged;
+
+    /// <summary>
+    /// Folds the menu away and marks the newly opened tool.
+    /// </summary>
+    /// <param name="sender">The navigation manager.</param>
+    /// <param name="e">The details of the navigation.</param>
+    private void OnLocationChanged(object? sender, LocationChangedEventArgs e)
+    {
+        this.isOpen = false;
+        this.StateHasChanged();
+    }
+}

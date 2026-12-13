@@ -1,0 +1,38 @@
+/* The colour itself, across the card, naming its hex code; pressing it opens the browser's own picker, which sits invisibly inside it. */
+.colour-swatch {
+    position: relative;
+    display: flex;
+    align-items: center;
+    height: 4.5rem;
+    padding-inline: 1rem;
+    border-radius: var(--radius-sm);
+    box-shadow: inset 0 0 0 var(--border-width) color-mix(in srgb, var(--heading) 18%, transparent);
+    color: #ffffff;
+    font-family: var(--font-mono);
+    font-size: var(--text-base);
+    font-weight: var(--weight-medium);
+    cursor: pointer;
+}
+
+.colour-swatch.is-light {
+    color: #000000;
+}
+
+.colour-input {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    opacity: 0;
+    cursor: pointer;
+}
+
+.colour-swatch:focus-within {
+    outline: 2px solid var(--focus);
+    outline-offset: 3px;
+}
+
+/* Three across, as the old site's rows of channels were, until the card is too narrow. */
+.colour-row {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr));
+}
